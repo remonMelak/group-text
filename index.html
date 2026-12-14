@@ -206,7 +206,7 @@ dialog{width:480px;max-width:calc(100% - 48px);margin:auto;border-radius:24px;pa
 <button type="button" data-screen="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="16" cy="12" r="2" fill="var(--panel)"/><circle cx="9" cy="18" r="2" fill="var(--panel)"/></svg>Settings</button>
 </nav>
 <dialog id="groupOptions" aria-labelledby="optionsTitle"><h2 id="optionsTitle">Group options</h2><div id="groupActions" class="sheet-options"><button id="renameGroup" type="button">Rename group</button><button id="deleteGroup" class="danger" type="button">Delete group</button><button type="button" data-close>Done</button></div></dialog>
-<dialog id="addOptions" aria-labelledby="addOptionsTitle"><h2 id="addOptionsTitle">Add people</h2><div class="sheet-options"><button id="addContacts" class="primary" type="button">From my contacts</button><button id="addHand" type="button">Add by hand</button><button type="button" data-close>Cancel</button></div><p id="pickerNote" class="note" hidden>To pick from your contacts, turn on: Settings &gt; Apps &gt; Safari &gt; Advanced &gt; Feature Flags &gt; Contact Picker API. Then reopen this page.</p></dialog>
+<dialog id="addOptions" aria-labelledby="addOptionsTitle"><h2 id="addOptionsTitle">Add people</h2><div class="sheet-options"><button id="addContacts" class="primary" type="button">From my contacts</button><button id="addHand" type="button">Add by hand</button><button type="button" data-close>Cancel</button></div><p id="pickerNote" class="note" hidden></p></dialog>
 <dialog id="createDialog" aria-labelledby="createTitle">
 <form id="createForm">
 <h2 id="createTitle">New group</h2>
@@ -567,6 +567,14 @@ $("removePerson").addEventListener("click",()=>{
  g.people=g.people.filter(p=>p.id!==editContext.personId);
  save();$("editDialog").close();render();tell("Person removed.");
 });
+function pickerTip(){
+ const ua=navigator.userAgent;
+ if(/Android/i.test(ua))return "On Android: open this page in Chrome to pick from your contacts.";
+ // iPads can report themselves as a Mac, but a Mac has no touch screen.
+ if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1))
+  return "On iPhone: Settings > Apps > Safari > Advanced > Feature Flags > turn on Contact Picker API, then reopen this page.";
+ return "Contact picking works on your phone. Open this page on your iPhone or Android phone.";
+}
 $("addContacts").addEventListener("click",()=>{
  if(!supported){$("pickerNote").hidden=false;return;}
  const targetId=group()?.id;if(!targetId)return;
@@ -717,7 +725,7 @@ switchScreen("people");
 load();
 $("message").value=state.message;
 $("pickerNote").hidden=supported;
-if(/Android/i.test(navigator.userAgent))$("pickerNote").textContent="Contact picking needs Chrome on an Android phone. You can add people by hand.";
+$("pickerNote").textContent=pickerTip();
 render();
 </script>
 </body>
