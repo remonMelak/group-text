@@ -3,148 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f8fb">
+<meta name="theme-color" content="#f5f6f2">
 <script>
 // Runs before the page draws, so dark mode does not flash white.
 function applyTheme(theme){
  document.documentElement.dataset.theme=theme;
- document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#12151c":"#f7f8fb";
+ document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#141c18":"#f5f6f2";
 }
 try{applyTheme(localStorage.getItem("groupText.theme")==="dark"?"dark":"light");}catch(e){applyTheme("light");}
 </script>
 <title>Group Text</title>
 <style>
-:root{color-scheme:light;--page:#f7f8fb;--panel:#fff;--accent:#294fc0;--accent-hover:#203f9c;--on-accent:#fff;--ink:#202633;--muted:#596373;--line:#d7dce5;--field-line:#7f8999;--soft:#f2f4f8;--chosen:#f0f3ff;--sent:#17613a;--sent-bg:#f1f8f4;--sent-line:#b5d2c0;--sent-hover:#e5f1e9;--error:#a32929;--error-bg:#fff0f0;--error-line:#d7a1a1}
-:root[data-theme="dark"]{color-scheme:dark;--page:#12151c;--panel:#1c212b;--accent:#9db4ff;--accent-hover:#b8c8ff;--on-accent:#111a36;--ink:#eef1f6;--muted:#aeb7c6;--line:#39414f;--field-line:#7c8799;--soft:#282f3b;--chosen:#263150;--sent:#8fdcae;--sent-bg:#1b3327;--sent-line:#3a6b50;--sent-hover:#234232;--error:#ffaaa5;--error-bg:#3a2022;--error-line:#7d4446}
+:root{color-scheme:light;--page:#f5f6f2;--panel:#fff;--accent:#24634f;--accent-hover:#194d3d;--on-accent:#fff;--ink:#202e28;--muted:#59665e;--line:#dce3dc;--field-line:#87968c;--soft:#edf1eb;--chosen:#dfede4;--sent:#286047;--sent-bg:#e8f2eb;--sent-line:#b7ccbe;--sent-hover:#d9eade;--error:#a12e2e;--error-bg:#fff0ed;--error-line:#d5a4a0;--shadow:0 8px 32px #1a35230d}
+:root[data-theme="dark"]{color-scheme:dark;--page:#141c18;--panel:#1d2822;--accent:#a0d8bc;--accent-hover:#bae8d0;--on-accent:#142e22;--ink:#edf3ee;--muted:#b2c1b7;--line:#384a3e;--field-line:#80978a;--soft:#29372e;--chosen:#304d3d;--sent:#aedcc0;--sent-bg:#293f31;--sent-line:#536d5d;--sent-hover:#344e3d;--error:#ffb6af;--error-bg:#412725;--error-line:#93605b;--shadow:0 8px 32px #0002}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+body{min-height:100vh;min-height:100dvh;margin:0;background:var(--page);color:var(--ink);font:17px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit}
 button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
-button,.button{min-height:52px;border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
-button:hover,.button:hover{background:var(--soft)}
-.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.primary:hover{background:var(--accent-hover)}
-.quiet{color:var(--accent);background:var(--panel)}
+button,.button{min-height:48px;min-width:48px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;transition:background .18s,color .18s,transform .18s}
+button:active,.button:active{transform:scale(.98)}
+.primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
 .danger{color:var(--error)}
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-input,textarea,select{width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1px solid var(--field-line);border-radius:9px;color:var(--ink);background:var(--panel);font-size:18px}
-textarea{resize:vertical;min-height:150px;line-height:1.55}
-label{display:block;font-weight:600;margin-bottom:6px}
-main{max-width:1200px;margin:auto;padding:calc(24px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
-h1{font-size:32px;letter-spacing:-1px;margin:0}
-.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
-h2{font-size:22px;margin:0}
-h3{font-size:18px;margin:0}
+input,textarea,select{width:100%;min-width:0;min-height:48px;padding:12px;border:1px solid var(--field-line);border-radius:12px;color:var(--ink);background:var(--panel);font-size:17px}
+textarea{resize:vertical;min-height:224px;line-height:1.6}
+label{display:block;font-weight:600;margin-bottom:8px}
+main{max-width:1200px;margin:auto;padding:0 calc(16px + env(safe-area-inset-right,0px)) calc(200px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+h1{font-size:20px;letter-spacing:-.5px;margin:0}
+h2{font-size:26px;letter-spacing:-.7px;margin:0}
+h3{font-size:17px;margin:0}
 p{margin:0}
-.layout{display:grid;gap:20px;align-items:start}
-.column{display:grid;gap:20px;min-width:0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
-.heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:64px;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line);margin-bottom:24px}
+.layout,.column{display:grid;gap:24px;min-width:0}
+.panel{min-width:0}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.message-tools{margin:10px 0 22px}
-.subtle{color:var(--muted);font-size:16px}
-.preview{white-space:pre-wrap;background:var(--soft);border-radius:10px;min-height:100px;padding:15px;margin-top:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{max-width:100%;text-align:left;justify-content:flex-start}
-.chip[aria-pressed="true"]{color:var(--accent);border:2px solid var(--accent);padding:9px 14px;background:var(--chosen)}
-.chip-count{font-weight:400;white-space:nowrap}
-.group-actions{margin-top:16px}
-.note{margin-top:12px;color:var(--muted);font-size:16px}
-.empty{padding:18px 0 4px;color:var(--muted)}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
-.counts{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}
-.backup-actions{margin-top:16px}
-.hint{margin-bottom:14px}
-.people{list-style:none;margin:0;padding:0}
-.person{border-top:1px solid var(--line);padding:8px 0;display:flex;align-items:center;gap:8px}
-.person:last-child{padding-bottom:0}
-.check-label{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;margin:0;cursor:pointer;flex-shrink:0}
-.check-label input{width:24px;height:24px;min-height:24px;padding:0;margin:0;accent-color:var(--accent)}
-.person-info{min-width:0;flex:1;line-height:1.35}
+.subtle,.note{color:var(--muted);font-size:16px}
+.message-tools .text-button{background:var(--chosen);padding:12px 20px;border-radius:28px}
+.message-tools{margin:8px 0 24px}
+.preview{white-space:pre-wrap;background:var(--chosen);border-radius:20px 20px 20px 4px;min-height:96px;padding:16px;margin:12px 0 24px}
+.done{width:100%;min-height:60px}
+.group-strip{display:flex;gap:8px;margin-bottom:24px;min-width:0}
+.chips{display:flex;overflow-x:auto;gap:8px;min-width:0;flex:1;padding:4px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;border-radius:28px;max-width:240px;white-space:nowrap}
+.chip>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.chip-count{font-size:16px;font-weight:400}
+.add{border-color:transparent;background:var(--chosen);color:var(--accent);border-radius:28px;padding:12px 20px 12px 16px}
+.new-chip{background:transparent;border-style:dashed;border-color:var(--field-line);color:var(--accent);padding-left:12px}
+.new-chip svg,.add svg{width:20px;height:20px}
+.icon{width:48px;padding:0;flex-shrink:0}
+.text-button{background:transparent;border-color:transparent;color:var(--accent);padding:8px}
+.message-summary{width:100%;text-align:left;justify-content:flex-start;display:block;background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:16px;margin-bottom:24px}
+.message-summary strong{display:block;font-size:16px;color:var(--accent);margin-bottom:4px}
+.message-summary span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400}
+.counts{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:var(--muted)}
+.progress{width:100%;height:8px;display:block;margin:12px 0 4px;border:0;border-radius:8px;overflow:hidden;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--accent)}
+progress::-moz-progress-bar{background:var(--accent)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.toolbar .row{gap:0}
+.toolbar button{font-size:16px;padding:8px}
+.people{list-style:none;padding:0 12px 0 4px;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.people:empty{display:none}
+.person{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.person:last-child{border-bottom:0}
+.check-label{display:flex;justify-content:center;align-items:center;width:48px;min-width:48px;min-height:48px;margin:0;cursor:pointer}
+.check-label input{appearance:none;width:28px;height:28px;min-height:28px;border:2px solid var(--field-line);border-radius:50%;padding:0;margin:0;display:grid;place-content:center}
+.check-label input:checked{background:var(--accent);border-color:var(--accent)}
+.check-label input:checked:after{content:"";width:10px;height:6px;border-left:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:rotate(-45deg) translateY(-1px)}
+.avatar{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;background:var(--soft);color:var(--accent);border-radius:50%;font-size:16px;font-weight:650}
+.person-info{display:block;flex:1;min-width:0;text-align:left;border:0;background:transparent;border-radius:8px;padding:4px 0;font-weight:400;line-height:1.4}
 .person-name{font-weight:650}
-.icon{width:48px;padding:0;border-color:transparent;color:var(--muted);flex-shrink:0}
-.send{min-width:92px;flex-shrink:0;padding-left:10px;padding-right:10px}
-.sent-mark{color:var(--sent);border-color:var(--sent-line);background:var(--sent-bg)}
-.sent-mark:hover{background:var(--sent-hover)}
-svg{width:19px;height:19px;flex-shrink:0}
-.status{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 32px));font-size:16px;pointer-events:none}
-.status:not(:empty){background:var(--ink);color:var(--page);border-radius:10px;padding:12px 16px}
-.storage-error:not(:empty){color:var(--error);background:var(--error-bg);border:1px solid var(--error-line);border-radius:10px;padding:12px 15px;margin-bottom:18px}
-dialog{color:var(--ink);background:var(--panel);width:min(480px,calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;border:1px solid var(--line);border-radius:16px;padding:24px}
-dialog::backdrop{background:rgba(22,30,46,.45)}
-dialog h2{margin-bottom:18px}
+.person-info .subtle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.send{flex-shrink:0;font-size:16px;padding:8px;min-width:56px;border:0;color:var(--accent);background:var(--soft)}
+.sent-mark{color:var(--sent);background:var(--sent-bg)}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;color:var(--muted);padding:40px 8px}
+.empty svg{width:64px;height:64px;stroke-width:1.3}
+.hint{margin-top:16px}
+.settings-card{background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:20px;margin-top:16px;box-shadow:var(--shadow)}
+.backup-actions{margin-top:16px}
+.theme-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.theme-row{font-weight:600}
+.theme-toggle{position:relative;width:64px;padding:0;border:0;background:transparent!important}
+.theme-toggle:before{content:"";position:absolute;inset:7px 2px;border-radius:17px;background:var(--field-line);transition:background .2s}
+.theme-toggle:after{content:"";position:absolute;top:10px;left:5px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:transform .2s}
+.theme-toggle[aria-checked="true"]:before{background:var(--accent)}
+.theme-toggle[aria-checked="true"]:after{transform:translateX(26px);background:var(--on-accent)}
+svg{width:24px;height:24px;flex-shrink:0}
+.tabbar{position:fixed;z-index:10;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--panel);border-top:1px solid var(--line);padding:8px env(safe-area-inset-right,0px) calc(8px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+.tabbar button{flex:1;margin:0 8px;display:flex;flex-direction:column;gap:0;border:0;background:transparent;color:var(--muted);border-radius:12px;padding:4px;font-size:16px;min-height:56px}
+.tabbar button[aria-current]{color:var(--accent);background:var(--chosen)}
+.hero-dock{position:fixed;z-index:9;bottom:0;left:0;right:0;padding:24px calc(16px + env(safe-area-inset-right,0px)) calc(85px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:linear-gradient(transparent,var(--page) 24px);pointer-events:none}
+.hero-dock>*{pointer-events:auto}
+.hero-complete .text-button{font-size:17px}
+#hero{width:100%;min-height:64px;border-radius:20px;font-size:21px;font-weight:700;box-shadow:0 8px 24px #1a352333}
+.hero-complete{background:var(--sent-bg);color:var(--sent);padding:0 8px 0 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;font-weight:600}
+.hero-hint{background:var(--soft);color:var(--muted);box-shadow:none!important}
+.status{position:fixed;z-index:30;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);font-size:16px;pointer-events:none}
+.status:not(:empty){background:var(--ink);color:var(--page);border-radius:16px;padding:12px 16px}
+.storage-error:not(:empty){color:var(--error);background:var(--error-bg);border:1px solid var(--error-line);border-radius:12px;padding:12px;margin-bottom:16px}
+dialog{color:var(--ink);background:var(--panel);width:100%;max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));overflow:auto;border:1px solid var(--line);border-radius:24px 24px 0 0;padding:24px calc(24px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px));margin:auto 0 0;box-shadow:var(--shadow)}
+dialog[open]{animation:sheet-in .2s ease-out}
+html:has(dialog[open]){overflow:hidden}
+dialog::backdrop{background:#0a201866}
+dialog h2{margin-bottom:24px}
 .field{margin:16px 0}
 .dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:24px}
+.sheet-options{display:grid;gap:8px}
+.note{margin-top:16px}
 .push{margin-right:auto}
 .form-error{color:var(--error);margin-top:12px}
 [hidden]{display:none!important}
-@media(min-width:800px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
-@media(min-width:800px) and (min-height:700px){.message-panel{position:sticky;top:calc(20px + env(safe-area-inset-top,0px))}}
-@media(max-width:400px){.person{flex-wrap:wrap}.person-info{flex-basis:calc(100% - 56px)}.person .icon{margin-left:auto}}
-@media(max-width:370px){.panel{padding:15px}main{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@keyframes sheet-in{from{opacity:0;transform:translateY(24px)}
+to{opacity:1;transform:translateY(0)}
+}
+@media(hover:hover){button:hover,.button:hover{background:var(--soft)}
+.primary:hover{background:var(--accent-hover)}
+.sent-mark:hover{background:var(--sent-hover)}}
+@media(max-width:799px){.left-column{display:contents}
+.top{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+main{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+h2{font-size:30px}
+dialog h2{font-size:24px}
+.screen:not(.active){display:none}
+.typing .tabbar,.typing .hero-dock{display:none}
+.typing main{padding-bottom:32px}
+body:not([data-tab="people"]) .hero-dock{display:none}
+}
+@media(max-width:359px){main{padding-left:12px;padding-right:12px}
+.person{gap:4px}
+.avatar{display:none}
+.send{min-width:48px;padding:6px}
+}
+@media(min-width:800px){main{padding-bottom:32px}
+.top{margin-bottom:32px;min-height:80px}
+.layout{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:start}
+.left-column{grid-column:1;grid-row:1;display:grid;gap:32px}
+.people-screen{grid-column:2;grid-row:1;min-width:0}
+.tabbar{display:none}
+.panel{background:var(--panel);padding:24px;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.hero-dock{position:sticky;bottom:0;padding:24px 0 16px;background:linear-gradient(transparent,var(--panel) 24px)}
+.people-screen{padding-bottom:8px!important}
+.people{box-shadow:none}
+.done{display:none}
+.settings-card{box-shadow:none}
+.message-summary{display:none}
+dialog{width:480px;max-width:calc(100% - 48px);margin:auto;border-radius:24px;padding:24px;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><h1>Group Text</h1><button id="theme" type="button"></button></div>
+<header class="top"><h1>Group Text</h1></header>
 <div id="storageError" class="storage-error" role="alert"></div>
 <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
 <div class="layout">
-<section class="panel message-panel" aria-labelledby="messageHeading">
+<div class="left-column">
+<section id="messageScreen" class="panel screen message-panel" aria-labelledby="messageHeading">
 <div class="heading"><h2 id="messageHeading">Message</h2></div>
-<label for="message" class="subtle">Write your text</label>
+<label for="message" class="subtle">A personal note for each person</label>
 <textarea id="message" placeholder="Write your message"></textarea>
-<div class="message-tools"><button id="insertName" type="button">Insert name</button></div>
+<div class="message-tools"><button id="insertName" class="text-button" type="button">Insert name</button></div>
 <h3 id="previewHeading">Preview for John</h3>
 <div id="preview" class="preview" aria-labelledby="previewHeading"></div>
+<button id="messageDone" class="primary done" type="button">Done</button>
 </section>
-<div class="column">
-<section class="panel" aria-labelledby="groupsHeading">
-<div class="heading">
-<h2 id="groupsHeading">Groups</h2>
-<button id="newGroup" type="button">New group</button>
-</div>
-<div id="groups" class="chips" aria-label="Choose a group"></div>
-<p id="noGroups" class="empty">No groups yet. Tap New group to begin.</p>
-<div id="groupActions" class="row group-actions" hidden>
-<button id="renameGroup" type="button">Rename</button>
-<button id="deleteGroup" class="danger" type="button">Delete</button>
-</div>
-</section>
-<section id="peoplePanel" class="panel" aria-labelledby="peopleHeading" hidden>
-<div class="heading"><h2 id="peopleHeading">People</h2></div>
-<div class="row">
-<button id="addContacts" class="primary" type="button">Add contacts</button>
-<button id="addHand" type="button">Add by hand</button>
-</div>
-<p id="pickerNote" class="note" hidden>To pick from your contacts, turn on: Settings &gt; Apps &gt; Safari &gt; Advanced &gt; Feature Flags &gt; Contact Picker API. Then reopen this page.</p>
-<div class="toolbar">
-<button id="selectAll" type="button">Select all</button>
-<button id="clearAll" type="button">Clear all</button>
-</div>
-<div class="counts">
-<span id="selectedCount"></span>
-<div class="row"><span id="sentCount"></span><button id="reset" type="button">Reset</button></div>
-</div>
-<p class="subtle hint">Tap Text, then Send in Messages, then come back. Tap Sent to undo it or text again.</p>
-<p id="noPeople" class="empty">No people yet. Add contacts or add someone by hand.</p>
-<ul id="people" class="people"></ul>
-</section>
-<section class="panel" aria-labelledby="backupHeading">
-<div class="heading"><h2 id="backupHeading">Backup</h2></div>
-<p class="subtle">Safari can erase your groups if you do not open this page for 7 days. Save a backup file so you can bring them back.</p>
-<div class="row backup-actions">
-<button id="backup" type="button">Backup</button>
-<button id="restore" type="button">Restore</button>
-</div>
+<section id="settingsScreen" class="screen panel" aria-labelledby="settingsHeading">
+<h2 id="settingsHeading">Settings</h2>
+<div class="settings-card theme-row"><span id="themeLabel">Dark mode</span><button id="theme" class="theme-toggle" type="button" role="switch" aria-labelledby="themeLabel"></button></div>
+<div class="settings-card"><h3 id="backupHeading">Keep your groups safe</h3>
+<p class="subtle">Safari can erase your groups after 7 days without opening this page; save a backup file so you can restore them.</p>
+<div class="row backup-actions"><button id="backup" class="primary" type="button">Backup</button><button id="restore" type="button">Restore</button></div>
 <input id="restoreFile" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
-</section>
+</div></section></div>
+<section id="peopleScreen" class="screen active panel people-screen" aria-labelledby="peopleTitle">
+<div class="heading"><h2 id="peopleTitle">People</h2><button id="addPeople" class="add" aria-label="Add people" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
+<h3 id="groupsHeading" hidden>Groups</h3>
+<div class="group-strip"><div id="groups" class="chips" aria-label="Choose a group"><button id="newGroup" class="chip new-chip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New group</button></div><button id="groupMore" class="icon text-button" aria-label="Group options" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
+<div id="noGroups" class="empty"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="32" cy="22" r="10"/><path d="M12 54v-6c0-10 9-16 20-16s20 6 20 16v6M8 10h12M14 4v12" stroke-linecap="round"/></svg><p>No groups yet, create one to begin.</p></div>
+<div id="peoplePanel">
+<button id="messageSummary" class="message-summary" type="button"><strong>Your message <span aria-hidden="true" style="display:inline">&rsaquo;</span></strong><span id="messageSnippet"></span></button>
+<h3 id="peopleHeading" hidden>People</h3>
+<div id="listTools"><div class="counts"><span id="sentCount"></span><span id="selectedCount"></span></div>
+<progress id="sendProgress" class="progress" value="0" max="1" aria-label="Texts sent"></progress>
+<div class="toolbar"><div class="row"><button id="selectAll" class="text-button" type="button">Select all</button><button id="clearAll" class="text-button" type="button">Clear all</button></div><button id="reset" class="text-button" type="button">Reset</button></div></div>
+<div id="noPeople" class="empty"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="32" cy="22" r="10"/><path d="M12 54v-6c0-10 9-16 20-16s20 6 20 16v6M8 10h12M14 4v12" stroke-linecap="round"/></svg><p>No people yet, tap + to add.</p></div>
+<ul id="people" class="people"></ul>
+<p id="listHint" class="subtle hint">Tap Text, send in Messages, then return here. Tap Sent to undo.</p>
 </div>
-</div>
-</main>
-
+<div id="heroDock" class="hero-dock"></div>
+</section></div></main>
+<nav class="tabbar" aria-label="App screens">
+<button type="button" data-screen="people" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg>People</button>
+<button type="button" data-screen="message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 3h16v14H9l-5 4z"/></svg>Message</button>
+<button type="button" data-screen="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="16" cy="12" r="2" fill="var(--panel)"/><circle cx="9" cy="18" r="2" fill="var(--panel)"/></svg>Settings</button>
+</nav>
+<dialog id="groupOptions" aria-labelledby="optionsTitle"><h2 id="optionsTitle">Group options</h2><div id="groupActions" class="sheet-options"><button id="renameGroup" type="button">Rename group</button><button id="deleteGroup" class="danger" type="button">Delete group</button><button type="button" data-close>Done</button></div></dialog>
+<dialog id="addOptions" aria-labelledby="addOptionsTitle"><h2 id="addOptionsTitle">Add people</h2><div class="sheet-options"><button id="addContacts" class="primary" type="button">From my contacts</button><button id="addHand" type="button">Add by hand</button><button type="button" data-close>Cancel</button></div><p id="pickerNote" class="note" hidden>To pick from your contacts, turn on: Settings &gt; Apps &gt; Safari &gt; Advanced &gt; Feature Flags &gt; Contact Picker API. Then reopen this page.</p></dialog>
 <dialog id="createDialog" aria-labelledby="createTitle">
 <form id="createForm">
 <h2 id="createTitle">New group</h2>
@@ -305,7 +366,7 @@ function button(text,action,className=""){
  return b;
 }
 function renderGroups(){
- const box=$("groups");box.replaceChildren();
+ const box=$("groups"),add=$("newGroup"),scrolled=box.scrollLeft;box.replaceChildren(add);
  for(const g of state.groups){
   const chip=button("",()=>{
    state.current=g.id;save();tell("");render();
@@ -313,17 +374,28 @@ function renderGroups(){
   chip.setAttribute("aria-pressed",String(g.id===state.current));
   const name=document.createElement("span");name.textContent=g.name;
   const count=document.createElement("span");count.className="chip-count";count.textContent="("+g.people.length+")";
-  chip.append(name,count);box.append(chip);
+  chip.append(name,count);box.insertBefore(chip,add);
+ }
+ // Keep the row where it was, and make sure the chosen group is in view.
+ box.scrollLeft=scrolled;
+ const chosen=box.querySelector('[aria-pressed="true"]');
+ if(chosen){
+  const a=box.getBoundingClientRect(),b=chosen.getBoundingClientRect();
+  if(b.left<a.left)box.scrollLeft-=a.left-b.left+8;else if(b.right>a.right)box.scrollLeft+=b.right-a.right+8;
  }
  $("noGroups").hidden=state.groups.length>0;
  $("groupActions").hidden=!group();
  $("peoplePanel").hidden=!group();
+ $("groupMore").hidden=!group();
+ $("addPeople").hidden=!group();
 }
 function updateCounts(){
  const g=group();if(!g)return;
  const checked=g.people.filter(p=>p.checked);
  $("selectedCount").textContent=checked.length+" of "+g.people.length+" selected";
  $("sentCount").textContent=checked.filter(p=>p.sent).length+" of "+checked.length+" sent";
+ $("sendProgress").max=checked.length||1;
+ $("sendProgress").value=checked.filter(p=>p.sent).length;
  $("selectAll").disabled=!g.people.length;
  $("clearAll").disabled=!g.people.length;
  $("reset").disabled=!g.people.some(p=>p.sent);
@@ -336,9 +408,10 @@ function icon(d){
 }
 function renderPeople(){
  const list=$("people");list.replaceChildren();
- const g=group();if(!g)return;
+ const g=group();if(!g){renderHero();return;}
  $("peopleHeading").textContent="People in "+g.name;
  $("noPeople").hidden=g.people.length>0;
+ $("listTools").hidden=$("listHint").hidden=!g.people.length;
  for(const person of g.people){
   const li=document.createElement("li");li.className="person";
   const checkLabel=document.createElement("label");checkLabel.className="check-label";
@@ -346,15 +419,15 @@ function renderPeople(){
   check.setAttribute("aria-label","Select "+labelFor(person));
   check.addEventListener("change",()=>{person.checked=check.checked;save();renderPeople();renderPreview();});
   checkLabel.append(check);
-  const info=document.createElement("div");info.className="person-info";
+  const avatar=document.createElement("span");avatar.className="avatar";avatar.setAttribute("aria-hidden","true");
+  avatar.textContent=labelFor(person).split(/\s+/).slice(0,2).map(n=>[...n][0]||"").join("").toUpperCase();
+  const info=button("",()=>openEdit(g,person),"person-info");
+  info.setAttribute("aria-label","Edit "+labelFor(person));
   const name=document.createElement("p");name.className="person-name";name.textContent=labelFor(person);
   const number=document.createElement("p");number.className="subtle";
-  number.textContent=person.phone+(person.numbers.length>1?" · "+person.numbers.length+" numbers":"");
+  number.textContent=person.phone+(person.numbers.length>1?" / "+person.numbers.length+" numbers":"");
   info.append(name,number);
-  const edit=button("",()=>openEdit(g,person),"icon");
-  edit.setAttribute("aria-label","Edit "+labelFor(person));
-  edit.append(icon("M4 20h4L19 9l-4-4L4 16v4z"));
-  li.append(checkLabel,info,edit);
+  li.append(checkLabel,avatar,info);
   if(person.sent){
    const sent=button("",()=>{
     if(lastText.id===person.id&&Date.now()-lastText.at<800)return; // a double tap on Text must not undo the mark
@@ -364,25 +437,12 @@ function renderPeople(){
    const text=document.createElement("span");text.textContent="Sent";
    sent.append(icon("M5 12l4 4L19 6"),text);li.append(sent);
   }else if(person.checked){
-   const link=document.createElement("a");
-   link.className="button primary send";
-   link.textContent="Text";
-   link.setAttribute("aria-label","Text "+labelFor(person));
-   link.href="sms:"+normalPhone(person.phone)+"&body="+encodeURIComponent(personalized(person.first));
-   link.addEventListener("click",event=>{
-    if(!state.message.trim()){
-     event.preventDefault();tell("Write a message first.");$("message").focus();return;
-    }
-    person.sent=true;lastText={id:person.id,at:Date.now()};
-    save();
-    // Wait so iOS follows the link before this row is redrawn.
-    setTimeout(()=>{if(group()?.id===g.id)renderPeople();},50);
-   });
+   const link=textLink(g,person,"Text","button send");
    li.append(link);
   }
   list.append(li);
  }
- updateCounts();
+ updateCounts();renderHero();
 }
 function render(){renderGroups();renderPeople();renderPreview();}
 function groupNameError(value,except){
@@ -436,6 +496,7 @@ $("createForm").addEventListener("submit",event=>{
 });
 $("renameGroup").addEventListener("click",()=>{
  const g=group();if(!g)return;dialogGroup=g.id;
+ $("groupOptions").close();
  $("renameName").value=g.name;$("renameError").textContent="";$("renameDialog").showModal();
 });
 $("renameForm").addEventListener("submit",event=>{
@@ -447,6 +508,7 @@ $("renameForm").addEventListener("submit",event=>{
 });
 $("deleteGroup").addEventListener("click",()=>{
  const g=group();if(!g)return;dialogGroup=g.id;
+ $("groupOptions").close();
  $("deleteDescription").textContent='Delete “'+g.name+'” and its people? This cannot be undone.';
  $("deleteDialog").showModal();
 });
@@ -457,6 +519,7 @@ $("deleteForm").addEventListener("submit",event=>{
 });
 $("addHand").addEventListener("click",()=>{
  const g=group();if(!g)return;dialogGroup=g.id;
+ $("addOptions").close();
  $("addName").value="";$("addPhone").value="";$("addError").textContent="";$("addDialog").showModal();
 });
 $("addForm").addEventListener("submit",event=>{
@@ -494,6 +557,7 @@ $("addContacts").addEventListener("click",()=>{
  if(!supported){$("pickerNote").hidden=false;return;}
  const targetId=group()?.id;if(!targetId)return;
  try{
+  $("addOptions").close();
   const request=navigator.contacts.select(["name","tel"],{multiple:true});
   Promise.resolve(request).then(results=>{
    if(!Array.isArray(results)||!results.length)return;
@@ -549,7 +613,7 @@ $("backup").addEventListener("click",()=>{
 });
 function renderTheme(){
  const dark=document.documentElement.dataset.theme==="dark";
- $("theme").textContent=dark?"Light mode":"Dark mode";
+ $("theme").setAttribute("aria-checked",String(dark));
 }
 $("theme").addEventListener("click",()=>{
  const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
@@ -577,9 +641,69 @@ $("restoreForm").addEventListener("submit",event=>{
  $("message").value=state.message;
  save();$("restoreDialog").close();render();tell("Restored "+countText(state)+".");
 });
+
+// A single native-link handler serves the list and the next-person action.
+function textLink(g,person,label,className){
+ const link=document.createElement("a");
+ link.className=className;link.textContent=label;
+ link.setAttribute("aria-label","Text "+labelFor(person));
+ link.href="sms:"+normalPhone(person.phone)+(/Android/i.test(navigator.userAgent)?"?body=":"&body=")+encodeURIComponent(personalized(person.first));
+ link.addEventListener("click",event=>{
+  if(Date.now()-lastText.at<800){event.preventDefault();return;}
+  if(!state.message.trim()){
+   event.preventDefault();switchScreen("message");tell("Write a message first.");$("message").focus();return;
+  }
+  person.sent=true;lastText={id:person.id,at:Date.now()};save();
+  // Preserve the clicked anchor until the native SMS navigation has started.
+  setTimeout(()=>{if(group()?.id===g.id)renderPeople();},50);
+ });
+ return link;
+}
+function renderHero(){
+ const dock=$("heroDock"),g=group();let hero;
+ const target=g?.people.find(p=>p.checked&&!p.sent)||g?.people.find(p=>p.checked)||g?.people[0];
+ $("messageSnippet").textContent=personalized(target?target.first:"John").trim()||"Tap to write your message";
+ if(!g){hero=button("Create a group",()=>$("newGroup").click(),"primary");}
+ else if(!g.people.length){hero=button("Add people",()=>$("addOptions").showModal(),"primary");}
+ else{
+  const checked=g.people.filter(p=>p.checked),next=checked.find(p=>!p.sent);
+  if(next){hero=textLink(g,next,"Text "+(next.first||labelFor(next)),"button primary");}
+  else if(checked.length){
+   hero=document.createElement("div");hero.className="hero-complete";
+   const label=document.createElement("span");label.textContent="All "+checked.length+" texts sent";
+   const reset=button("Start over",()=>{if(Date.now()-lastText.at>=800)$("reset").click();},"text-button");
+   hero.append(label,reset);
+  }else{hero=button("Choose who to text",()=>{},"hero-hint");hero.disabled=true;}
+ }
+ hero.id="hero";dock.replaceChildren(hero);
+}
+function switchScreen(name){
+ document.body.dataset.tab=name;
+ for(const tab of document.querySelectorAll("[data-screen]")){if(tab.dataset.screen===name)tab.setAttribute("aria-current","page");else tab.removeAttribute("aria-current");}
+ for(const screen of document.querySelectorAll(".screen"))screen.classList.toggle("active",screen.id===name+"Screen");
+ window.scrollTo(0,0);
+}
+for(const tab of document.querySelectorAll("[data-screen]"))tab.addEventListener("click",()=>switchScreen(tab.dataset.screen));
+$("messageSummary").addEventListener("click",()=>switchScreen("message"));
+$("messageDone").addEventListener("click",()=>switchScreen("people"));
+// Tapping outside a menu sheet closes it, as in a phone app.
+for(const id of ["groupOptions","addOptions"])$(id).addEventListener("click",event=>{
+ const box=$(id).getBoundingClientRect();
+ if(event.target===$(id)&&(event.clientY<box.top||event.clientY>box.bottom||event.clientX<box.left||event.clientX>box.right))$(id).close();
+});
+$("groupMore").addEventListener("click",()=>$("groupOptions").showModal());
+$("addPeople").addEventListener("click",()=>$("addOptions").showModal());
+// Defer focus checks so a tap on a button completes before bars reappear.
+const isTextField=element=>element?.matches('textarea,select,input:not([type="checkbox"]):not([type="file"])');
+function updateTyping(){document.body.classList.toggle("typing",!!isTextField(document.activeElement));}
+document.addEventListener("focusin",updateTyping);
+document.addEventListener("focusout",()=>setTimeout(updateTyping,150));
+switchScreen("people");
+
 load();
 $("message").value=state.message;
 $("pickerNote").hidden=supported;
+if(/Android/i.test(navigator.userAgent))$("pickerNote").textContent="Contact picking needs Chrome on an Android phone. You can add people by hand.";
 render();
 </script>
 </body>
