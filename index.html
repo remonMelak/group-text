@@ -87,6 +87,7 @@ progress::-moz-progress-bar{background:var(--accent)}
 .hint{margin-top:16px}
 .settings-card{background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:20px;margin-top:16px;box-shadow:var(--shadow)}
 .backup-actions{margin-top:16px}
+.pick-log{margin:12px 0 0;padding:12px;max-height:320px;overflow:auto;background:var(--soft);border-radius:12px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .theme-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .theme-row{font-weight:600}
 .theme-toggle{position:relative;width:64px;padding:0;border:0;background:transparent!important}
@@ -182,7 +183,11 @@ dialog{width:480px;max-width:calc(100% - 48px);margin:auto;border-radius:24px;pa
 <p class="subtle">Safari can erase your groups after 7 days without opening this page; save a backup file so you can restore them.</p>
 <div class="row backup-actions"><button id="backup" class="primary" type="button">Backup</button><button id="restore" type="button">Restore</button></div>
 <input id="restoreFile" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
-</div></section></div>
+</div>
+<div id="pickDebug" class="settings-card"><h3>Contact picker test (temporary)</h3>
+<p class="subtle">What your phone gave back the last time you used From my contacts. It stays on this phone.</p>
+<pre id="pickLog" class="pick-log"></pre>
+<div class="row backup-actions"><button id="pickCopy" type="button">Copy</button><button id="pickClear" type="button">Clear</button></div></div></section></div>
 <section id="peopleScreen" class="screen active panel people-screen" aria-labelledby="peopleTitle">
 <div class="heading"><h2 id="peopleTitle">People</h2><button id="addPeople" class="add" aria-label="Add people" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
 <h3 id="groupsHeading" hidden>Groups</h3>
@@ -271,7 +276,10 @@ const KEY="groupText.v1";
 const $=id=>document.getElementById(id);
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const normalPhone=value=>{
- const s=String(value).trim().split(/[,;#]|\s*(?:ext|x)/i)[0];
+ // Phones set to Arabic or Persian can store numbers in their own digits.
+ const western=String(value).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).replace(/[\u06f0-\u06f9]/g,d=>d.charCodeAt(0)-0x6f0);
+ // Dropping everything else first keeps the + in "(+20) 100" or after a hidden direction mark.
+ const s=western.trim().split(/[,;#]|\s*(?:ext|x)/i)[0].replace(/[^\d+]/g,"");
  return (s.startsWith("+")?"+":"")+s.replace(/\D/g,"");
 };
 const phoneKey=value=>normalPhone(value).replace(/^\+/,"").replace(/^1(?=\d{10}$)/,"");
@@ -287,10 +295,10 @@ let editNumberIndex=0;
 let lastText={id:null,at:0};
 
 let tellTimer;
-function tell(message){
+function tell(message,ms=6000){
  $("status").textContent=message;
  clearTimeout(tellTimer);
- if(message)tellTimer=setTimeout(()=>{$("status").textContent="";},6000);
+ if(message)tellTimer=setTimeout(()=>{$("status").textContent="";},ms);
 }
 function group(){return state.groups.find(g=>g.id===state.current)||null;}
 function labelFor(person){return person.name||person.first||"Unnamed person";}
@@ -575,42 +583,90 @@ function pickerTip(){
   return "On iPhone: Settings > Apps > Safari > Advanced > Feature Flags > turn on Contact Picker API, then reopen this page.";
  return "Contact picking works on your phone. Open this page on your iPhone or Android phone.";
 }
+// Browsers should give lists, but accept a single value too.
+const asTexts=value=>(Array.isArray(value)?value:value==null?[]:[value]).map(v=>String(v).trim()).filter(Boolean);
+function addPicked(results,targetId){
+ const contacts=Array.isArray(results)?results:results?.length?Array.from(results):[];
+ if(!contacts.length)return "Nobody was added: no contact was picked.";
+ const target=state.groups.find(g=>g.id===targetId);
+ if(!target)return "Nobody was added: the group was deleted.";
+ let added=0,noNumber=0,unreadable=0,duplicates=0;
+ for(const contact of contacts){
+  const name=asTexts(contact?.name)[0]||"",raw=asTexts(contact?.tel);
+  const numbers=[],keys=new Set();
+  for(const n of raw){
+   const key=phoneKey(n);
+   if(validPhone(n)&&!keys.has(key)){keys.add(key);numbers.push(n);}
+  }
+  if(!raw.length){noNumber++;pickLog("skipped, no phone number: "+name);continue;}
+  if(!numbers.length){unreadable++;pickLog("skipped, number not readable: "+name);continue;}
+  if(isDuplicate(target,name,numbers,numbers[0])){duplicates++;pickLog("skipped, already in group: "+name);continue;}
+  addPerson(target,name,numbers);added++;pickLog("added: "+name);
+ }
+ if(added){save();render();}
+ const parts=["Added "+added+" to "+target.name+"."];
+ if(noNumber)parts.push("Skipped "+noNumber+": no phone number.");
+ if(unreadable)parts.push("Skipped "+unreadable+": phone number not readable.");
+ if(duplicates)parts.push("Skipped "+duplicates+": already in the group.");
+ return parts.join(" ");
+}
+function pickFailed(error){
+ pickLog("error: "+(error?.name||"Error")+": "+(error?.message||error));
+ pickDone(error?.name==="AbortError"?"Nobody was added: picking was cancelled.":
+  "Contacts could not be opened. Allow contacts for your browser, or use Add by hand. ("+(error?.name||"Error")+")");
+}
+function pickDone(message,ms=12000){pickLog("message shown: "+message);pickLog(null);tell(message,ms);}
 $("addContacts").addEventListener("click",()=>{
  if(!supported){$("pickerNote").hidden=false;return;}
  const targetId=group()?.id;if(!targetId)return;
+ pickStart(group());
  try{
   $("addOptions").close();
   const request=navigator.contacts.select(["name","tel"],{multiple:true});
   Promise.resolve(request).then(results=>{
-   if(!Array.isArray(results)||!results.length)return;
-   const target=state.groups.find(g=>g.id===targetId);
-   if(!target){tell("The group was deleted. No contacts were added.");return;}
-   let added=0,skipped=0,duplicates=0;
-   for(const contact of results){
-    const numbers=[],keys=new Set();
-    const raw=Array.isArray(contact?.tel)?contact.tel:[];
-    for(const n of raw){
-     if(typeof n!=="string"||!validPhone(n))continue;
-     const key=phoneKey(n);if(!keys.has(key)){keys.add(key);numbers.push(n.trim());}
-    }
-    if(!numbers.length){skipped++;continue;}
-    const names=Array.isArray(contact?.name)?contact.name:[];
-    const name=names.find(n=>typeof n==="string"&&n.trim())||"";
-    if(isDuplicate(target,name.trim(),numbers,numbers[0])){duplicates++;continue;}
-    addPerson(target,name.trim(),numbers);added++;
-   }
-   if(added){save();render();}
-   let message=added+" "+(added===1?"person":"people")+" added to "+target.name+".";
-   if(skipped)message+=" "+skipped+" skipped: no valid phone number.";
-   if(duplicates)message+=" "+duplicates+" already in the group.";
-   tell(message);
-  }).catch(error=>{
-   if(error?.name!=="AbortError")tell("Contacts could not be opened. Use Add by hand. ("+(error?.name||"Error")+": "+(error?.message||"unknown")+")");
-  });
- }catch(error){
-  if(error?.name!=="AbortError")tell("Contacts could not be opened. Use Add by hand. ("+(error?.name||"Error")+": "+(error?.message||"unknown")+")");
- }
+   pickRaw(results);
+   pickDone(addPicked(results,targetId));
+   pickSaved(targetId);
+  }).catch(pickFailed);
+ }catch(error){pickFailed(error);}
 });
+
+// TEMPORARY contact picker test: remove this block, the #pickDebug card and the pick*() calls when solved.
+// The log has its own storage key, so it is never part of a backup, and it survives a page reload.
+const PICK_KEY="groupText.pickDebug";
+let pick={open:false,lines:[]};
+try{const old=JSON.parse(localStorage.getItem(PICK_KEY));if(Array.isArray(old?.lines))pick={open:old.open===true,lines:old.lines.map(String)};}catch(e){}
+function pickLog(line){
+ if(line===null)pick.open=false;else pick.lines.push(new Date().toLocaleTimeString("en-GB")+" "+line);
+ try{localStorage.setItem(PICK_KEY,JSON.stringify(pick));}catch(e){}
+ $("pickLog").textContent=pick.lines.join("\n")||"No test yet. Add someone from your contacts, then come back here.";
+}
+function pickStart(g){
+ pick={open:true,lines:["Page version: pick-test-1",navigator.userAgent]};
+ pickLog("picker opened for group: "+g.name+" ("+g.people.length+")");
+}
+function pickRaw(results){
+ let text;try{text=JSON.stringify(results,null,1);}catch(e){text="not printable: "+e.message;}
+ pickLog("picker answered: "+Object.prototype.toString.call(results)+", length "+results?.length+"\nRAW RESULT:\n"+text);
+}
+function pickSaved(id){
+ let saved=null;try{saved=readState(localStorage.getItem(KEY))?.groups.find(g=>g.id===id);}catch(e){}
+ pickLog("saved on phone: "+(saved?saved.name+" ("+saved.people.length+")":"group not found"));
+}
+document.addEventListener("visibilitychange",()=>{if(pick.open)pickLog("page is now "+document.visibilityState);});
+$("pickCopy").addEventListener("click",()=>{
+ const done=()=>tell("Copied."),failed=()=>tell("Could not copy. Take a screenshot instead.");
+ try{navigator.clipboard.writeText($("pickLog").textContent).then(done,failed);}catch(e){failed();}
+});
+$("pickClear").addEventListener("click",()=>{pick={open:false,lines:[]};pickLog(null);try{localStorage.removeItem(PICK_KEY);}catch(e){}});
+function pickCheckReload(){
+ if(!pick.open){pickLog(null);return;}
+ // Android keeps the old picker on top of the reloaded page, so leave the message up until the next tap.
+ pickDone("Nobody was added: the page was reloaded while you were picking. Please try again.",600000);
+ document.addEventListener("pointerdown",()=>tell(""),{once:true});
+}
+// END TEMPORARY
+
 $("selectAll").addEventListener("click",()=>{
  const g=group();if(!g)return;g.people.forEach(p=>p.checked=true);save();renderPeople();renderPreview();
 });
@@ -727,6 +783,7 @@ $("message").value=state.message;
 $("pickerNote").hidden=supported;
 $("pickerNote").textContent=pickerTip();
 render();
+pickCheckReload();
 </script>
 </body>
 </html>
