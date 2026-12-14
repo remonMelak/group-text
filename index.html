@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fb">
+<script>
+// Runs before the page draws, so dark mode does not flash white.
+function applyTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#12151c":"#f7f8fb";
+}
+try{applyTheme(localStorage.getItem("groupText.theme")==="dark"?"dark":"light");}catch(e){applyTheme("light");}
+</script>
+<title>Group Text</title>
+<style>
+:root{color-scheme:light;--page:#f7f8fb;--panel:#fff;--accent:#294fc0;--accent-hover:#203f9c;--on-accent:#fff;--ink:#202633;--muted:#596373;--line:#d7dce5;--field-line:#7f8999;--soft:#f2f4f8;--chosen:#f0f3ff;--sent:#17613a;--sent-bg:#f1f8f4;--sent-line:#b5d2c0;--sent-hover:#e5f1e9;--error:#a32929;--error-bg:#fff0f0;--error-line:#d7a1a1}
+:root[data-theme="dark"]{color-scheme:dark;--page:#12151c;--panel:#1c212b;--accent:#9db4ff;--accent-hover:#b8c8ff;--on-accent:#111a36;--ink:#eef1f6;--muted:#aeb7c6;--line:#39414f;--field-line:#7c8799;--soft:#282f3b;--chosen:#263150;--sent:#8fdcae;--sent-bg:#1b3327;--sent-line:#3a6b50;--sent-hover:#234232;--error:#ffaaa5;--error-bg:#3a2022;--error-line:#7d4446}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button,.button{min-height:52px;border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+button:hover,.button:hover{background:var(--soft)}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.primary:hover{background:var(--accent-hover)}
+.quiet{color:var(--accent);background:var(--panel)}
+.danger{color:var(--error)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+input,textarea,select{width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1px solid var(--field-line);border-radius:9px;color:var(--ink);background:var(--panel);font-size:18px}
+textarea{resize:vertical;min-height:150px;line-height:1.55}
+label{display:block;font-weight:600;margin-bottom:6px}
+main{max-width:1200px;margin:auto;padding:calc(24px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(32px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+h1{font-size:32px;letter-spacing:-1px;margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+h2{font-size:22px;margin:0}
+h3{font-size:18px;margin:0}
+p{margin:0}
+.layout{display:grid;gap:20px;align-items:start}
+.column{display:grid;gap:20px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.message-tools{margin:10px 0 22px}
+.subtle{color:var(--muted);font-size:16px}
+.preview{white-space:pre-wrap;background:var(--soft);border-radius:10px;min-height:100px;padding:15px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{max-width:100%;text-align:left;justify-content:flex-start}
+.chip[aria-pressed="true"]{color:var(--accent);border:2px solid var(--accent);padding:9px 14px;background:var(--chosen)}
+.chip-count{font-weight:400;white-space:nowrap}
+.group-actions{margin-top:16px}
+.note{margin-top:12px;color:var(--muted);font-size:16px}
+.empty{padding:18px 0 4px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.counts{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}
+.backup-actions{margin-top:16px}
+.hint{margin-bottom:14px}
+.people{list-style:none;margin:0;padding:0}
+.person{border-top:1px solid var(--line);padding:8px 0;display:flex;align-items:center;gap:8px}
+.person:last-child{padding-bottom:0}
+.check-label{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;margin:0;cursor:pointer;flex-shrink:0}
+.check-label input{width:24px;height:24px;min-height:24px;padding:0;margin:0;accent-color:var(--accent)}
+.person-info{min-width:0;flex:1;line-height:1.35}
+.person-name{font-weight:650}
+.icon{width:48px;padding:0;border-color:transparent;color:var(--muted);flex-shrink:0}
+.send{min-width:92px;flex-shrink:0;padding-left:10px;padding-right:10px}
+.sent-mark{color:var(--sent);border-color:var(--sent-line);background:var(--sent-bg)}
+.sent-mark:hover{background:var(--sent-hover)}
+svg{width:19px;height:19px;flex-shrink:0}
+.status{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 32px));font-size:16px;pointer-events:none}
+.status:not(:empty){background:var(--ink);color:var(--page);border-radius:10px;padding:12px 16px}
+.storage-error:not(:empty){color:var(--error);background:var(--error-bg);border:1px solid var(--error-line);border-radius:10px;padding:12px 15px;margin-bottom:18px}
+dialog{color:var(--ink);background:var(--panel);width:min(480px,calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;border:1px solid var(--line);border-radius:16px;padding:24px}
+dialog::backdrop{background:rgba(22,30,46,.45)}
+dialog h2{margin-bottom:18px}
+.field{margin:16px 0}
+.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:24px}
+.push{margin-right:auto}
+.form-error{color:var(--error);margin-top:12px}
+[hidden]{display:none!important}
+@media(min-width:800px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+@media(min-width:800px) and (min-height:700px){.message-panel{position:sticky;top:calc(20px + env(safe-area-inset-top,0px))}}
+@media(max-width:400px){.person{flex-wrap:wrap}.person-info{flex-basis:calc(100% - 56px)}.person .icon{margin-left:auto}}
+@media(max-width:370px){.panel{padding:15px}main{padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>Group Text</h1><button id="theme" type="button"></button></div>
+<div id="storageError" class="storage-error" role="alert"></div>
+<div id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="layout">
+<section class="panel message-panel" aria-labelledby="messageHeading">
+<div class="heading"><h2 id="messageHeading">Message</h2></div>
+<label for="message" class="subtle">Write your text</label>
+<textarea id="message" placeholder="Write your message"></textarea>
+<div class="message-tools"><button id="insertName" type="button">Insert name</button></div>
+<h3 id="previewHeading">Preview for John</h3>
+<div id="preview" class="preview" aria-labelledby="previewHeading"></div>
+</section>
+<div class="column">
+<section class="panel" aria-labelledby="groupsHeading">
+<div class="heading">
+<h2 id="groupsHeading">Groups</h2>
+<button id="newGroup" type="button">New group</button>
+</div>
+<div id="groups" class="chips" aria-label="Choose a group"></div>
+<p id="noGroups" class="empty">No groups yet. Tap New group to begin.</p>
+<div id="groupActions" class="row group-actions" hidden>
+<button id="renameGroup" type="button">Rename</button>
+<button id="deleteGroup" class="danger" type="button">Delete</button>
+</div>
+</section>
+<section id="peoplePanel" class="panel" aria-labelledby="peopleHeading" hidden>
+<div class="heading"><h2 id="peopleHeading">People</h2></div>
+<div class="row">
+<button id="addContacts" class="primary" type="button">Add contacts</button>
+<button id="addHand" type="button">Add by hand</button>
+</div>
+<p id="pickerNote" class="note" hidden>To pick from your contacts, turn on: Settings &gt; Apps &gt; Safari &gt; Advanced &gt; Feature Flags &gt; Contact Picker API. Then reopen this page.</p>
+<div class="toolbar">
+<button id="selectAll" type="button">Select all</button>
+<button id="clearAll" type="button">Clear all</button>
+</div>
+<div class="counts">
+<span id="selectedCount"></span>
+<div class="row"><span id="sentCount"></span><button id="reset" type="button">Reset</button></div>
+</div>
+<p class="subtle hint">Tap Text, then Send in Messages, then come back. Tap Sent to undo it or text again.</p>
+<p id="noPeople" class="empty">No people yet. Add contacts or add someone by hand.</p>
+<ul id="people" class="people"></ul>
+</section>
+<section class="panel" aria-labelledby="backupHeading">
+<div class="heading"><h2 id="backupHeading">Backup</h2></div>
+<p class="subtle">Safari can erase your groups if you do not open this page for 7 days. Save a backup file so you can bring them back.</p>
+<div class="row backup-actions">
+<button id="backup" type="button">Backup</button>
+<button id="restore" type="button">Restore</button>
+</div>
+<input id="restoreFile" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
+</section>
+</div>
+</div>
+</main>
+
+<dialog id="createDialog" aria-labelledby="createTitle">
+<form id="createForm">
+<h2 id="createTitle">New group</h2>
+<label for="createName">Group name</label>
+<input id="createName" autocomplete="off" required>
+<p id="createError" class="form-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Create</button></div>
+</form>
+</dialog>
+
+<dialog id="renameDialog" aria-labelledby="renameTitle">
+<form id="renameForm">
+<h2 id="renameTitle">Rename group</h2>
+<label for="renameName">Group name</label>
+<input id="renameName" autocomplete="off" required>
+<p id="renameError" class="form-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+</form>
+</dialog>
+
+<dialog id="deleteDialog" aria-labelledby="deleteTitle">
+<form id="deleteForm">
+<h2 id="deleteTitle">Delete group?</h2>
+<p id="deleteDescription"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="danger" type="submit">Delete group</button></div>
+</form>
+</dialog>
+
+<dialog id="restoreDialog" aria-labelledby="restoreTitle">
+<form id="restoreForm">
+<h2 id="restoreTitle">Restore backup?</h2>
+<p id="restoreDescription"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Restore</button></div>
+</form>
+</dialog>
+
+<dialog id="addDialog" aria-labelledby="addTitle">
+<form id="addForm">
+<h2 id="addTitle">Add by hand</h2>
+<div class="field"><label for="addName">Name</label><input id="addName" autocomplete="off" required></div>
+<div class="field"><label for="addPhone">Phone number</label><input id="addPhone" type="tel" autocomplete="off" required></div>
+<p id="addError" class="form-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Add person</button></div>
+</form>
+</dialog>
+
+<dialog id="editDialog" aria-labelledby="editTitle">
+<form id="editForm">
+<h2 id="editTitle">Edit person</h2>
+<div class="field"><label for="editName">Full name</label><input id="editName" autocomplete="off"></div>
+<div class="field"><label for="editFirst">First name used in texts</label><input id="editFirst" autocomplete="off"></div>
+<div id="numberChoice" class="field"><label for="editNumber">Number to use</label><select id="editNumber"></select></div>
+<div class="field"><label for="editPhone">Phone number</label><input id="editPhone" type="tel" autocomplete="off" required></div>
+<p id="editError" class="form-error" role="alert"></p>
+<div class="dialog-actions"><button id="removePerson" class="danger push" type="button">Remove</button><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+</form>
+</dialog>
+
+<script>
+"use strict";
+const KEY="groupText.v1";
+const $=id=>document.getElementById(id);
+const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const normalPhone=value=>{
+ const s=String(value).trim().split(/[,;#]|\s*(?:ext|x)/i)[0];
+ return (s.startsWith("+")?"+":"")+s.replace(/\D/g,"");
+};
+const phoneKey=value=>normalPhone(value).replace(/^\+/,"").replace(/^1(?=\d{10}$)/,"");
+const validPhone=value=>phoneKey(value).length>=3;
+const firstWord=name=>name.trim().split(/\s+/)[0]||"";
+const supported="contacts" in navigator && typeof navigator.contacts?.select==="function";
+let state={groups:[],current:null,message:"Hi {name},"};
+let firstChange=false;
+let dialogGroup=null;
+let editContext=null;
+let editNumbers=[];
+let editNumberIndex=0;
+let lastText={id:null,at:0};
+
+let tellTimer;
+function tell(message){
+ $("status").textContent=message;
+ clearTimeout(tellTimer);
+ if(message)tellTimer=setTimeout(()=>{$("status").textContent="";},6000);
+}
+function group(){return state.groups.find(g=>g.id===state.current)||null;}
+function labelFor(person){return person.name||person.first||"Unnamed person";}
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(state));
+  $("storageError").textContent="";
+ }catch(e){
+  $("storageError").textContent="Changes could not be saved on this device. Keep this page open so you do not lose them.";
+ }
+ if(!firstChange){
+  firstChange=true;
+  try{
+   const request=navigator.storage?.persist?.();
+   if(request&&typeof request.catch==="function")request.catch(()=>{});
+  }catch(e){}
+ }
+}
+// Reads saved data or a backup file. Returns null if it is not ours.
+function readState(raw){
+ try{
+  const data=JSON.parse(raw);
+  if(!data||typeof data!=="object"||!Array.isArray(data.groups)||typeof data.message!=="string")return null;
+  const names=new Set(),ids=new Set(),groups=[];
+  for(const item of data.groups){
+   if(!item||typeof item!=="object"||typeof item.name!=="string"||!Array.isArray(item.people))continue;
+   const name=item.name.trim(),key=name.toLowerCase();
+   if(!name||names.has(key))continue;
+   names.add(key);
+   let id=typeof item.id==="string"&&item.id?item.id:uid();
+   if(ids.has(id))id=uid();
+   ids.add(id);
+   const people=[],personIds=new Set();
+   for(const p of item.people){
+    if(!p||typeof p!=="object"||typeof p.name!=="string"||!Array.isArray(p.numbers))continue;
+    const numbers=[],local=new Set();
+    for(const n of p.numbers){
+     if(typeof n!=="string"||!validPhone(n))continue;
+     const k=phoneKey(n);
+     if(!local.has(k)){numbers.push(n.trim());local.add(k);}
+    }
+    if(!numbers.length)continue;
+    let pid=typeof p.id==="string"&&p.id?p.id:uid();
+    if(personIds.has(pid))pid=uid();
+    personIds.add(pid);
+    const active=typeof p.phone==="string"?numbers.find(n=>phoneKey(n)===phoneKey(p.phone)):null;
+    people.push({id:pid,name:p.name.trim(),first:typeof p.first==="string"?p.first.trim():firstWord(p.name),numbers,phone:active||numbers[0],checked:p.checked===true,sent:p.sent===true});
+   }
+   groups.push({id,name,people});
+  }
+  return {groups,current:groups.some(g=>g.id===data.current)?data.current:groups[0]?.id||null,message:data.message};
+ }catch(e){return null;}
+}
+function load(){
+ try{state=readState(localStorage.getItem(KEY))||state;}catch(e){}
+}
+function personalized(first){
+ let body=state.message.replace(/\{name\}/gi,()=>first);
+ if(!first){
+  body=body.replace(/[ \t]+([,.;:!?])/g,"$1").replace(/[ \t]{2,}/g," ").replace(/^[ \t]+|[ \t]+$/gm,"");
+ }
+ return body;
+}
+function renderPreview(){
+ const g=group();
+ const person=g?.people.find(p=>p.checked)||g?.people[0];
+ const name=person?person.first:"John";
+ $("previewHeading").textContent="Preview for "+(person?labelFor(person):"John");
+ $("preview").textContent=personalized(name)||"Your message will appear here.";
+}
+function button(text,action,className=""){
+ const b=document.createElement("button");
+ b.type="button";b.textContent=text;b.className=className;b.addEventListener("click",action);
+ return b;
+}
+function renderGroups(){
+ const box=$("groups");box.replaceChildren();
+ for(const g of state.groups){
+  const chip=button("",()=>{
+   state.current=g.id;save();tell("");render();
+  },"chip");
+  chip.setAttribute("aria-pressed",String(g.id===state.current));
+  const name=document.createElement("span");name.textContent=g.name;
+  const count=document.createElement("span");count.className="chip-count";count.textContent="("+g.people.length+")";
+  chip.append(name,count);box.append(chip);
+ }
+ $("noGroups").hidden=state.groups.length>0;
+ $("groupActions").hidden=!group();
+ $("peoplePanel").hidden=!group();
+}
+function updateCounts(){
+ const g=group();if(!g)return;
+ const checked=g.people.filter(p=>p.checked);
+ $("selectedCount").textContent=checked.length+" of "+g.people.length+" selected";
+ $("sentCount").textContent=checked.filter(p=>p.sent).length+" of "+checked.length+" sent";
+ $("selectAll").disabled=!g.people.length;
+ $("clearAll").disabled=!g.people.length;
+ $("reset").disabled=!g.people.some(p=>p.sent);
+}
+function icon(d){
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
+ for(const [k,v] of Object.entries({viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"2.2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))svg.setAttribute(k,v);
+ path.setAttribute("d",d);svg.append(path);
+ return svg;
+}
+function renderPeople(){
+ const list=$("people");list.replaceChildren();
+ const g=group();if(!g)return;
+ $("peopleHeading").textContent="People in "+g.name;
+ $("noPeople").hidden=g.people.length>0;
+ for(const person of g.people){
+  const li=document.createElement("li");li.className="person";
+  const checkLabel=document.createElement("label");checkLabel.className="check-label";
+  const check=document.createElement("input");check.type="checkbox";check.checked=person.checked;
+  check.setAttribute("aria-label","Select "+labelFor(person));
+  check.addEventListener("change",()=>{person.checked=check.checked;save();renderPeople();renderPreview();});
+  checkLabel.append(check);
+  const info=document.createElement("div");info.className="person-info";
+  const name=document.createElement("p");name.className="person-name";name.textContent=labelFor(person);
+  const number=document.createElement("p");number.className="subtle";
+  number.textContent=person.phone+(person.numbers.length>1?" · "+person.numbers.length+" numbers":"");
+  info.append(name,number);
+  const edit=button("",()=>openEdit(g,person),"icon");
+  edit.setAttribute("aria-label","Edit "+labelFor(person));
+  edit.append(icon("M4 20h4L19 9l-4-4L4 16v4z"));
+  li.append(checkLabel,info,edit);
+  if(person.sent){
+   const sent=button("",()=>{
+    if(lastText.id===person.id&&Date.now()-lastText.at<800)return; // a double tap on Text must not undo the mark
+    person.sent=false;save();renderPeople();
+   },"send sent-mark");
+   sent.setAttribute("aria-label","Sent. Mark "+labelFor(person)+" as not sent");
+   const text=document.createElement("span");text.textContent="Sent";
+   sent.append(icon("M5 12l4 4L19 6"),text);li.append(sent);
+  }else if(person.checked){
+   const link=document.createElement("a");
+   link.className="button primary send";
+   link.textContent="Text";
+   link.setAttribute("aria-label","Text "+labelFor(person));
+   link.href="sms:"+normalPhone(person.phone)+"&body="+encodeURIComponent(personalized(person.first));
+   link.addEventListener("click",event=>{
+    if(!state.message.trim()){
+     event.preventDefault();tell("Write a message first.");$("message").focus();return;
+    }
+    person.sent=true;lastText={id:person.id,at:Date.now()};
+    save();
+    // Wait so iOS follows the link before this row is redrawn.
+    setTimeout(()=>{if(group()?.id===g.id)renderPeople();},50);
+   });
+   li.append(link);
+  }
+  list.append(li);
+ }
+ updateCounts();
+}
+function render(){renderGroups();renderPeople();renderPreview();}
+function groupNameError(value,except){
+ if(!value)return "Enter a group name.";
+ if(state.groups.some(g=>g.id!==except&&g.name.toLowerCase()===value.toLowerCase()))return "That group name is already in use.";
+ return "";
+}
+// Family members can share a second number, so a shared number alone is not a duplicate.
+function isDuplicate(g,name,numbers,active,except){
+ const keys=new Set(numbers.map(phoneKey));
+ return g.people.some(p=>p.id!==except&&(phoneKey(p.phone)===phoneKey(active)||
+  (p.name.toLowerCase()===name.toLowerCase()&&p.numbers.some(n=>keys.has(phoneKey(n))))));
+}
+function addPerson(g,name,numbers){
+ g.people.push({id:uid(),name,first:firstWord(name),numbers,phone:numbers[0],checked:true,sent:false});
+}
+function openEdit(g,p){
+ editContext={groupId:g.id,personId:p.id};
+ editNumbers=p.numbers.slice();editNumberIndex=editNumbers.findIndex(n=>phoneKey(n)===phoneKey(p.phone));
+ if(editNumberIndex<0)editNumberIndex=0;
+ $("editName").value=p.name;$("editFirst").value=p.first;$("editError").textContent="";
+ renderNumberOptions();$("editDialog").showModal();
+}
+function renderNumberOptions(){
+ const select=$("editNumber");select.replaceChildren();
+ editNumbers.forEach((n,i)=>{
+  const option=document.createElement("option");option.value=String(i);option.textContent=n;select.append(option);
+ });
+ select.value=String(editNumberIndex);
+ $("numberChoice").hidden=editNumbers.length<2;
+ $("editPhone").value=editNumbers[editNumberIndex];
+}
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+$("message").addEventListener("input",()=>{
+ state.message=$("message").value;save();renderPreview();renderPeople();
+});
+$("insertName").addEventListener("click",()=>{
+ const field=$("message"),start=field.selectionStart,end=field.selectionEnd;
+ field.setRangeText("{name}",start,end,"end");state.message=field.value;
+ save();renderPreview();renderPeople();field.focus();
+});
+$("newGroup").addEventListener("click",()=>{
+ $("createName").value="";$("createError").textContent="";$("createDialog").showModal();
+});
+$("createForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const name=$("createName").value.trim(),error=groupNameError(name);
+ if(error){$("createError").textContent=error;return;}
+ const g={id:uid(),name,people:[]};state.groups.push(g);state.current=g.id;
+ save();$("createDialog").close();render();tell("Group created.");
+});
+$("renameGroup").addEventListener("click",()=>{
+ const g=group();if(!g)return;dialogGroup=g.id;
+ $("renameName").value=g.name;$("renameError").textContent="";$("renameDialog").showModal();
+});
+$("renameForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const g=state.groups.find(g=>g.id===dialogGroup);if(!g)return;
+ const name=$("renameName").value.trim(),error=groupNameError(name,g.id);
+ if(error){$("renameError").textContent=error;return;}
+ g.name=name;save();$("renameDialog").close();render();tell("Group renamed.");
+});
+$("deleteGroup").addEventListener("click",()=>{
+ const g=group();if(!g)return;dialogGroup=g.id;
+ $("deleteDescription").textContent='Delete “'+g.name+'” and its people? This cannot be undone.';
+ $("deleteDialog").showModal();
+});
+$("deleteForm").addEventListener("submit",event=>{
+ event.preventDefault();state.groups=state.groups.filter(g=>g.id!==dialogGroup);
+ if(state.current===dialogGroup)state.current=state.groups[0]?.id||null;
+ save();$("deleteDialog").close();render();tell("Group deleted.");
+});
+$("addHand").addEventListener("click",()=>{
+ const g=group();if(!g)return;dialogGroup=g.id;
+ $("addName").value="";$("addPhone").value="";$("addError").textContent="";$("addDialog").showModal();
+});
+$("addForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const g=state.groups.find(g=>g.id===dialogGroup);if(!g)return;
+ const name=$("addName").value.trim(),phone=$("addPhone").value.trim();
+ if(!validPhone(phone)){$("addError").textContent="Enter a phone number with at least 3 digits.";return;}
+ if(isDuplicate(g,name,[phone],phone)){$("addError").textContent="That phone number is already in this group.";return;}
+ addPerson(g,name,[phone]);save();$("addDialog").close();render();tell("Person added.");
+});
+$("editNumber").addEventListener("change",()=>{
+ editNumbers[editNumberIndex]=$("editPhone").value.trim();
+ editNumberIndex=Number($("editNumber").value);
+ renderNumberOptions();
+});
+$("editForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const g=state.groups.find(g=>g.id===editContext?.groupId);
+ const p=g?.people.find(p=>p.id===editContext.personId);if(!p)return;
+ editNumbers[editNumberIndex]=$("editPhone").value.trim();
+ if(editNumbers.some(n=>!validPhone(n))){$("editError").textContent="Each phone number needs at least 3 digits.";return;}
+ const active=editNumbers[editNumberIndex],unique=[],keys=new Set();
+ for(const n of editNumbers){const key=phoneKey(n);if(!keys.has(key)){unique.push(n);keys.add(key);}}
+ if(isDuplicate(g,$("editName").value.trim(),unique,active,p.id)){$("editError").textContent="That phone number belongs to someone else in this group.";return;}
+ p.name=$("editName").value.trim();p.first=$("editFirst").value.trim();
+ p.numbers=unique;p.phone=unique.find(n=>phoneKey(n)===phoneKey(active))||unique[0];
+ save();$("editDialog").close();render();tell("Person saved.");
+});
+$("removePerson").addEventListener("click",()=>{
+ const g=state.groups.find(g=>g.id===editContext?.groupId);if(!g)return;
+ g.people=g.people.filter(p=>p.id!==editContext.personId);
+ save();$("editDialog").close();render();tell("Person removed.");
+});
+$("addContacts").addEventListener("click",()=>{
+ if(!supported){$("pickerNote").hidden=false;return;}
+ const targetId=group()?.id;if(!targetId)return;
+ try{
+  const request=navigator.contacts.select(["name","tel"],{multiple:true});
+  Promise.resolve(request).then(results=>{
+   if(!Array.isArray(results)||!results.length)return;
+   const target=state.groups.find(g=>g.id===targetId);
+   if(!target){tell("The group was deleted. No contacts were added.");return;}
+   let added=0,skipped=0,duplicates=0;
+   for(const contact of results){
+    const numbers=[],keys=new Set();
+    const raw=Array.isArray(contact?.tel)?contact.tel:[];
+    for(const n of raw){
+     if(typeof n!=="string"||!validPhone(n))continue;
+     const key=phoneKey(n);if(!keys.has(key)){keys.add(key);numbers.push(n.trim());}
+    }
+    if(!numbers.length){skipped++;continue;}
+    const names=Array.isArray(contact?.name)?contact.name:[];
+    const name=names.find(n=>typeof n==="string"&&n.trim())||"";
+    if(isDuplicate(target,name.trim(),numbers,numbers[0])){duplicates++;continue;}
+    addPerson(target,name.trim(),numbers);added++;
+   }
+   if(added){save();render();}
+   let message=added+" "+(added===1?"person":"people")+" added to "+target.name+".";
+   if(skipped)message+=" "+skipped+" skipped: no valid phone number.";
+   if(duplicates)message+=" "+duplicates+" already in the group.";
+   tell(message);
+  }).catch(error=>{
+   if(error?.name!=="AbortError")tell("Contacts could not be opened. Use Add by hand. ("+(error?.name||"Error")+": "+(error?.message||"unknown")+")");
+  });
+ }catch(error){
+  if(error?.name!=="AbortError")tell("Contacts could not be opened. Use Add by hand. ("+(error?.name||"Error")+": "+(error?.message||"unknown")+")");
+ }
+});
+$("selectAll").addEventListener("click",()=>{
+ const g=group();if(!g)return;g.people.forEach(p=>p.checked=true);save();renderPeople();renderPreview();
+});
+$("clearAll").addEventListener("click",()=>{
+ const g=group();if(!g)return;g.people.forEach(p=>p.checked=false);save();renderPeople();renderPreview();
+});
+$("reset").addEventListener("click",()=>{
+ const g=group();if(!g)return;g.people.forEach(p=>p.sent=false);save();renderPeople();tell("Sent marks cleared.");
+});
+function countText(data){
+ const g=data.groups.length,p=data.groups.reduce((n,x)=>n+x.people.length,0);
+ return g+(g===1?" group":" groups")+" and "+p+(p===1?" person":" people");
+}
+$("backup").addEventListener("click",()=>{
+ const d=new Date(),two=n=>String(n).padStart(2,"0");
+ const url=URL.createObjectURL(new Blob([JSON.stringify({app:"group-text",version:1,...state},null,1)],{type:"application/json"}));
+ const a=document.createElement("a");
+ a.href=url;a.download="group-text-backup-"+d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate())+".json";
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ tell("Backup file made: "+countText(state)+".");
+});
+function renderTheme(){
+ const dark=document.documentElement.dataset.theme==="dark";
+ $("theme").textContent=dark?"Light mode":"Dark mode";
+}
+$("theme").addEventListener("click",()=>{
+ const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+ applyTheme(next);renderTheme();
+ try{localStorage.setItem("groupText.theme",next);}catch(e){tell("Your choice could not be saved on this device.");}
+});
+renderTheme();
+let pendingRestore=null;
+$("restore").addEventListener("click",()=>$("restoreFile").click());
+$("restoreFile").addEventListener("change",async()=>{
+ const input=$("restoreFile"),file=input.files[0];
+ if(!file)return;
+ let data=null;
+ try{data=readState(await file.text());}catch(e){}
+ input.value="";
+ if(!data){tell("That file is not a Group Text backup. Nothing was changed.");return;}
+ pendingRestore=data;
+ $("restoreDescription").textContent="The file has "+countText(data)+". It will replace the message and the "+countText(state)+" on this page now.";
+ $("restoreDialog").showModal();
+});
+$("restoreForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ if(!pendingRestore)return;
+ state=pendingRestore;pendingRestore=null;
+ $("message").value=state.message;
+ save();$("restoreDialog").close();render();tell("Restored "+countText(state)+".");
+});
+load();
+$("message").value=state.message;
+$("pickerNote").hidden=supported;
+render();
+</script>
+</body>
+</html>
