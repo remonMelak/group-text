@@ -20,7 +20,7 @@ try{applyTheme(localStorage.getItem("groupText.theme")==="dark"?"dark":"light");
 body{min-height:100vh;min-height:100dvh;margin:0;background:var(--page);color:var(--ink);font:17px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
 button,input,textarea,select{font:inherit}
 button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
-button,.button{min-height:48px;min-width:48px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;transition:background .18s,color .18s,transform .18s}
+button,.button{min-height:48px;min-width:48px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;transition:background .18s,color .18s,transform .18s}
 button:active,.button:active{transform:scale(.98)}
 .primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
 .danger{color:var(--error)}
@@ -50,6 +50,7 @@ p{margin:0}
 .chip{flex-shrink:0;border-radius:28px;max-width:240px;white-space:nowrap}
 .chip>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.chip[aria-pressed="true"] svg{width:18px;height:18px;margin-right:-4px}
 .chip-count{font-size:16px;font-weight:400}
 .add{border-color:transparent;background:var(--chosen);color:var(--accent);border-radius:28px;padding:12px 20px 12px 16px}
 .new-chip{background:transparent;border-style:dashed;border-color:var(--field-line);color:var(--accent);padding-left:12px}
@@ -365,16 +366,29 @@ function button(text,action,className=""){
  b.type="button";b.textContent=text;b.className=className;b.addEventListener("click",action);
  return b;
 }
+let groupSwitchedAt=0;
+function openGroupMenu(){
+ const g=group();if(!g)return;
+ $("optionsTitle").textContent=g.name;$("groupOptions").showModal();
+}
 function renderGroups(){
  const box=$("groups"),add=$("newGroup"),scrolled=box.scrollLeft;box.replaceChildren(add);
  for(const g of state.groups){
   const chip=button("",()=>{
+   if(g.id===state.current){
+    if(Date.now()-groupSwitchedAt>=400)openGroupMenu(); // a double tap only switches
+    return;
+   }
+   groupSwitchedAt=Date.now();
    state.current=g.id;save();tell("");render();
   },"chip");
-  chip.setAttribute("aria-pressed",String(g.id===state.current));
+  const selected=g.id===state.current;
+  chip.setAttribute("aria-pressed",String(selected));
   const name=document.createElement("span");name.textContent=g.name;
   const count=document.createElement("span");count.className="chip-count";count.textContent="("+g.people.length+")";
-  chip.append(name,count);box.insertBefore(chip,add);
+  chip.append(name,count);
+  if(selected){chip.setAttribute("aria-haspopup","dialog");chip.append(icon("M6 9l6 6 6-6"));}
+  box.insertBefore(chip,add);
  }
  // Keep the row where it was, and make sure the chosen group is in view.
  box.scrollLeft=scrolled;
@@ -691,7 +705,7 @@ for(const id of ["groupOptions","addOptions"])$(id).addEventListener("click",eve
  const box=$(id).getBoundingClientRect();
  if(event.target===$(id)&&(event.clientY<box.top||event.clientY>box.bottom||event.clientX<box.left||event.clientX>box.right))$(id).close();
 });
-$("groupMore").addEventListener("click",()=>$("groupOptions").showModal());
+$("groupMore").addEventListener("click",openGroupMenu);
 $("addPeople").addEventListener("click",()=>$("addOptions").showModal());
 // Defer focus checks so a tap on a button completes before bars reappear.
 const isTextField=element=>element?.matches('textarea,select,input:not([type="checkbox"]):not([type="file"])');
