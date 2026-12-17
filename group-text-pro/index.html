@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f2">
+<script>
+// Runs before the page draws, so dark mode does not flash white.
+function applyTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#141c18":"#f5f6f2";
+}
+try{applyTheme(localStorage.getItem("groupTextPro.theme")==="dark"?"dark":"light");}catch(e){applyTheme("light");}
+</script>
+<title>Group Text Pro</title>
+<style>
+:root{color-scheme:light;--page:#f5f6f2;--panel:#fff;--accent:#24634f;--accent-hover:#194d3d;--on-accent:#fff;--ink:#202e28;--muted:#59665e;--line:#dce3dc;--field-line:#87968c;--soft:#edf1eb;--chosen:#dfede4;--sent:#286047;--sent-bg:#e8f2eb;--sent-line:#b7ccbe;--sent-hover:#d9eade;--error:#a12e2e;--error-bg:#fff0ed;--error-line:#d5a4a0;--shadow:0 8px 32px #1a35230d}
+:root[data-theme="dark"]{color-scheme:dark;--page:#141c18;--panel:#1d2822;--accent:#a0d8bc;--accent-hover:#bae8d0;--on-accent:#142e22;--ink:#edf3ee;--muted:#b2c1b7;--line:#384a3e;--field-line:#80978a;--soft:#29372e;--chosen:#304d3d;--sent:#aedcc0;--sent-bg:#293f31;--sent-line:#536d5d;--sent-hover:#344e3d;--error:#ffb6af;--error-bg:#412725;--error-line:#93605b;--shadow:0 8px 32px #0002}
+*{box-sizing:border-box}
+body{min-height:100vh;min-height:100dvh;margin:0;background:var(--page);color:var(--ink);font:17px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button,.button{min-height:48px;min-width:48px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;transition:background .18s,color .18s,transform .18s}
+button:active,.button:active{transform:scale(.98)}
+.primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
+.danger{color:var(--error)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+input,textarea,select{width:100%;min-width:0;min-height:48px;padding:12px;border:1px solid var(--field-line);border-radius:12px;color:var(--ink);background:var(--panel);font-size:17px}
+textarea{resize:vertical;min-height:224px;line-height:1.6}
+label{display:block;font-weight:600;margin-bottom:8px}
+main{max-width:720px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(240px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+h2{font-size:30px;letter-spacing:-.7px;margin:0}
+h3{font-size:17px;margin:0}
+p{margin:0}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.subtle,.note{color:var(--muted);font-size:16px}
+.message-tools .text-button{background:var(--chosen);padding:12px 20px;border-radius:28px}
+.message-tools{margin:8px 0 24px}
+.preview{white-space:pre-wrap;background:var(--chosen);border-radius:20px 20px 20px 4px;min-height:96px;padding:16px;margin:12px 0 24px}
+.done{width:100%;min-height:60px}
+.group-strip{display:flex;gap:8px;margin-bottom:24px;min-width:0}
+.chips{display:flex;overflow-x:auto;gap:8px;min-width:0;flex:1;padding:4px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;border-radius:28px;max-width:240px;white-space:nowrap}
+.chip>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.chip[aria-pressed="true"] svg{width:18px;height:18px;margin-right:-4px}
+.chip-count{font-size:16px;font-weight:400}
+.add{border-color:transparent;background:var(--chosen);color:var(--accent);border-radius:28px;padding:12px 20px 12px 16px}
+.new-chip{background:transparent;border-style:dashed;border-color:var(--field-line);color:var(--accent);padding-left:12px}
+.new-chip svg,.add svg{width:20px;height:20px}
+.icon{width:48px;padding:0;flex-shrink:0}
+.text-button{background:transparent;border-color:transparent;color:var(--accent);padding:8px}
+.message-summary{width:100%;text-align:left;justify-content:flex-start;display:block;background:var(--panel);border-radius:20px;box-shadow:var(--shadow);padding:16px;margin-bottom:24px}
+.message-summary strong{display:block;font-size:16px;color:var(--accent);margin-bottom:4px}
+.message-summary span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400}
+.counts{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:var(--muted)}
+.progress{width:100%;height:8px;display:block;margin:12px 0 4px;border:0;border-radius:8px;overflow:hidden;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:var(--line)}
+progress::-webkit-progress-value{background:var(--accent)}
+progress::-moz-progress-bar{background:var(--accent)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.toolbar .row{gap:0}
+.toolbar button{font-size:16px;padding:8px}
+.people,.contact-list{list-style:none;padding:0 12px 0 4px;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.people:empty,.contact-list:empty{display:none}
+.person{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.person:last-child{border-bottom:0}
+.check-label{display:flex;justify-content:center;align-items:center;width:48px;min-width:48px;min-height:48px;margin:0;cursor:pointer}
+.check-label input{appearance:none;-webkit-appearance:none;width:28px;height:28px;min-height:28px;border:2px solid var(--field-line);border-radius:50%;padding:0;margin:0;display:grid;place-content:center}
+.check-label input:checked,.contact-row[aria-pressed="true"] .mark{background:var(--accent);border-color:var(--accent)}
+.check-label input:checked:after,.contact-row[aria-pressed="true"] .mark:after{content:"";width:10px;height:6px;border-left:2px solid var(--on-accent);border-bottom:2px solid var(--on-accent);transform:rotate(-45deg) translateY(-1px)}
+.avatar{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;background:var(--soft);color:var(--accent);border-radius:50%;font-size:16px;font-weight:650}
+.person-info{display:block;flex:1;min-width:0;text-align:left;border:0;background:transparent;border-radius:8px;padding:4px 0;font-weight:400;line-height:1.4}
+.person-name{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person-info .subtle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.send{flex-shrink:0;font-size:16px;padding:8px;min-width:56px;border:0;color:var(--accent);background:var(--soft)}
+.sent-mark{color:var(--sent);background:var(--sent-bg)}
+.contact-list li{content-visibility:auto;contain-intrinsic-size:auto 65px}
+.contact-list li+li{border-top:1px solid var(--line)}
+.contact-row{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:12px;border:0;border-radius:12px;background:transparent;padding:8px 4px 8px 8px;text-align:left;font-weight:400;min-height:64px}
+.contact-row .person-info{padding:0}
+.mark{width:28px;height:28px;flex-shrink:0;border:2px solid var(--field-line);border-radius:50%;display:grid;place-content:center}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;color:var(--muted);padding:40px 8px}
+.empty svg{width:64px;height:64px;stroke-width:1.3}
+.hint{margin-top:16px}
+.settings-card{background:var(--panel);padding:20px;border:1px solid var(--line);border-radius:20px;margin-top:16px;box-shadow:var(--shadow)}
+.settings-card h3{margin-bottom:4px}
+.card-actions{margin-top:16px}
+.theme-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.theme-toggle{position:relative;width:64px;padding:0;border:0;background:transparent!important}
+.theme-toggle:before{content:"";position:absolute;inset:7px 2px;border-radius:17px;background:var(--field-line);transition:background .2s}
+.theme-toggle:after{content:"";position:absolute;top:10px;left:5px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:transform .2s}
+.theme-toggle[aria-checked="true"]:before{background:var(--accent)}
+.theme-toggle[aria-checked="true"]:after{transform:translateX(26px);background:var(--on-accent)}
+svg{width:24px;height:24px;flex-shrink:0}
+.tabbar{position:fixed;z-index:10;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--panel);border-top:1px solid var(--line);padding:8px env(safe-area-inset-right,0px) calc(8px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+.tabbar button{flex:1;max-width:180px;margin:0 4px;display:flex;flex-direction:column;gap:0;border:0;background:transparent;color:var(--muted);border-radius:12px;padding:4px;font-size:15px;min-height:56px}
+.tabbar button[aria-current]{color:var(--accent);background:var(--chosen)}
+.hero-dock{position:fixed;z-index:9;bottom:0;left:0;right:0;padding:24px calc(16px + env(safe-area-inset-right,0px)) calc(85px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));background:linear-gradient(transparent,var(--page) 24px);pointer-events:none}
+.dock{max-width:688px;margin:auto;display:grid;gap:8px;pointer-events:auto}
+.dock .hero{width:100%;min-height:64px;border-radius:20px;font-size:21px;font-weight:700;box-shadow:0 8px 24px #1a352333}
+.dock .second{width:100%;min-height:52px;border-radius:16px}
+.dock .second.primary{min-height:64px;border-radius:20px;font-size:21px;font-weight:700}
+.dock small{font-weight:400;font-size:15px}
+.hero-complete{background:var(--sent-bg);color:var(--sent);border-radius:20px;padding:0 8px 0 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;font-weight:600}
+.hero-complete .text-button{font-size:17px}
+.hero-hint{background:var(--soft);color:var(--muted);box-shadow:none!important}
+.pending-box{background:var(--chosen);border-radius:20px;padding:16px;margin-bottom:24px}
+.pending-box .row{margin-top:12px}
+.paste-card{background:var(--panel);border:2px solid var(--accent);border-radius:24px;padding:20px;margin-bottom:24px;display:grid;gap:12px;box-shadow:var(--shadow)}
+.big{min-height:72px;font-size:21px;border-radius:20px;width:100%}
+.import-actions{display:grid;gap:8px;margin:16px 0}
+.help{margin:0 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 16px}
+.help summary{min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--accent);cursor:pointer}
+.help ol{margin:0 0 16px;padding-left:24px}
+.search{margin:8px 0}
+.list-count{margin:0 0 8px 4px}
+.more{width:100%;margin-top:12px}
+.status{position:fixed;z-index:30;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);font-size:16px;pointer-events:none}
+.status:not(:empty){background:var(--ink);color:var(--page);border-radius:16px;padding:12px 16px}
+.storage-error:not(:empty){color:var(--error);background:var(--error-bg);border:1px solid var(--error-line);border-radius:12px;padding:12px;margin-bottom:16px}
+dialog{color:var(--ink);background:var(--panel);width:100%;max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));overflow:auto;border:1px solid var(--line);border-radius:24px 24px 0 0;padding:24px calc(24px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px));margin:auto 0 0;box-shadow:var(--shadow)}
+dialog[open]{animation:sheet-in .2s ease-out}
+html:has(dialog[open]){overflow:hidden}
+dialog::backdrop{background:#0a201866}
+dialog h2{margin-bottom:16px;font-size:24px}
+.field{margin:16px 0}
+.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:24px}
+.sheet-options{display:grid;gap:8px;margin-top:16px}
+.option{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:14px 16px}
+.option span{font-weight:400;font-size:15px;color:var(--muted)}
+.summary-main{font-size:21px;font-weight:700;margin-bottom:8px}
+.summary-text p+p{margin-top:8px}
+.push{margin-right:auto}
+.form-error{color:var(--error);margin-top:12px}
+[hidden]{display:none!important}
+.screen:not(.active){display:none}
+.typing .tabbar,.typing .hero-dock{display:none}
+.typing main{padding-bottom:32px}
+body:not([data-tab="people"]) .hero-dock{display:none}
+@keyframes sheet-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover){button:hover,.button:hover{background:var(--soft)}
+.primary:hover{background:var(--accent-hover)}
+.sent-mark:hover{background:var(--sent-hover)}}
+@media(max-width:359px){main{padding-left:12px;padding-right:12px}
+.person{gap:4px}
+.avatar{display:none}
+.send{min-width:48px;padding:6px}
+}
+@media(min-width:800px){dialog{width:480px;max-width:calc(100% - 48px);margin:auto;border-radius:24px;padding:24px;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main inert>
+<div id="storageError" class="storage-error" role="alert"></div>
+<div id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="pasteCard" class="paste-card" hidden><p>Contacts from the Shortcut are on the clipboard.</p><button id="pasteCardButton" class="primary big" type="button">Tap to import contacts</button></div>
+
+<section id="peopleScreen" class="screen active" aria-labelledby="peopleTitle">
+<div class="heading"><h2 id="peopleTitle">People</h2><button id="addPeople" class="add" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
+<div class="group-strip"><div id="groups" class="chips" aria-label="Choose a group"><button id="newGroup" class="chip new-chip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New group</button></div><button id="groupMore" class="icon text-button" aria-label="Group options" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
+<div id="noGroups" class="empty"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="32" cy="22" r="10"/><path d="M12 54v-6c0-10 9-16 20-16s20 6 20 16v6M8 10h12M14 4v12" stroke-linecap="round"/></svg><p>No groups yet, create one to begin.</p></div>
+<div id="pendingBox" class="pending-box" hidden><p id="pendingText"></p><div class="row"><button id="markSent" class="primary" type="button">Mark as sent</button><button id="dropPending" class="text-button" type="button">They were not sent</button></div></div>
+<div id="peoplePanel">
+<button id="messageSummary" class="message-summary" type="button"><strong>Your message <span aria-hidden="true" style="display:inline">&rsaquo;</span></strong><span id="messageSnippet" dir="auto"></span></button>
+<div id="listTools"><div class="counts"><span id="sentCount"></span><span id="selectedCount"></span></div>
+<progress id="sendProgress" class="progress" value="0" max="1" aria-label="Texts sent"></progress>
+<div class="toolbar"><div class="row"><button id="selectAll" class="text-button" type="button">Select all</button><button id="selectNone" class="text-button" type="button">Select none</button></div><button id="startAgain" class="text-button" type="button">Start again</button></div></div>
+<div id="noPeople" class="empty"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="32" cy="22" r="10"/><path d="M12 54v-6c0-10 9-16 20-16s20 6 20 16v6M8 10h12M14 4v12" stroke-linecap="round"/></svg><p>No people in this group yet. Tap Add to choose from your contacts.</p></div>
+<ul id="people" class="people"></ul>
+<p id="listHint" class="subtle hint">Tap a name to change the first name or the number. Tap Sent to undo.</p>
+</div>
+</section>
+
+<section id="contactsScreen" class="screen" aria-labelledby="contactsTitle">
+<div class="heading"><h2 id="contactsTitle">Contacts <span id="contactCount" class="chip-count"></span></h2></div>
+<p id="lastImport" class="subtle"></p>
+<div class="import-actions">
+<button id="importVcf" class="primary" type="button">Import contacts (.vcf)</button>
+<input id="vcfFile" type="file" accept=".vcf,text/vcard,text/x-vcard" aria-label="Contacts file" hidden>
+<button id="pasteContacts" type="button">Paste contacts from Shortcut</button>
+</div>
+<details class="help"><summary>How to export from iPhone</summary><ol><li>Open the Contacts app.</li><li>Tap Lists.</li><li>Long-press “All Contacts”.</li><li>Tap Export, then Save to Files.</li><li>Come back here, tap Import contacts (.vcf) and choose that file.</li></ol></details>
+<p id="contactsTarget" class="note"></p>
+<input id="search" class="search" type="search" placeholder="Search name or number" autocomplete="off" aria-label="Search contacts" dir="auto">
+<p id="contactsShown" class="subtle list-count"></p>
+<ul id="contactList" class="contact-list"></ul>
+<button id="moreContacts" class="more" type="button" hidden>Show more</button>
+</section>
+
+<section id="messageScreen" class="screen" aria-labelledby="messageHeading">
+<div class="heading"><h2 id="messageHeading">Message</h2></div>
+<label for="message" class="subtle">A personal note for each person</label>
+<textarea id="message" placeholder="Write your message" dir="auto"></textarea>
+<div class="message-tools"><button id="insertName" class="text-button" type="button">Insert name</button></div>
+<h3 id="previewHeading">Preview for John</h3>
+<div id="preview" class="preview" aria-labelledby="previewHeading" dir="auto"></div>
+<button id="messageDone" class="primary done" type="button">Done</button>
+</section>
+
+<section id="settingsScreen" class="screen" aria-labelledby="settingsHeading">
+<h2 id="settingsHeading">Settings</h2>
+<div class="settings-card theme-row"><span id="themeLabel">Dark mode</span><button id="theme" class="theme-toggle" type="button" role="switch" aria-labelledby="themeLabel"></button></div>
+<div class="settings-card"><h3>iPhone Shortcut</h3>
+<p class="subtle">“Send with Shortcut” runs the shortcut named “<span id="shortcutName"></span>” on this iPhone. Install it once.</p>
+<div class="row card-actions"><a id="installShortcut" class="button primary" href="#" target="_blank" rel="noopener" hidden>Install the Shortcut</a></div>
+</div>
+<div class="settings-card"><h3>Keep your data safe</h3>
+<p class="subtle">Safari can erase this page's data after 7 days without opening it. Save a backup file (contacts, groups and message) so you can restore it.</p>
+<div class="row card-actions"><button id="backup" class="primary" type="button">Backup</button><button id="restore" type="button">Restore</button></div>
+<input id="restoreFile" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
+</div>
+</section>
+</main>
+<div id="heroDock" class="hero-dock"><div id="dock" class="dock"></div></div>
+<nav class="tabbar" aria-label="App screens" inert>
+<button type="button" data-screen="people" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg>People</button>
+<button type="button" data-screen="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="2" width="15" height="20" rx="2"/><circle cx="12.5" cy="10" r="3"/><path d="M8 17c1-2.5 8-2.5 9 0M3 6h3M3 12h3M3 18h3"/></svg>Contacts</button>
+<button type="button" data-screen="message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 3h16v14H9l-5 4z"/></svg>Message</button>
+<button type="button" data-screen="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--panel)"/><circle cx="16" cy="12" r="2" fill="var(--panel)"/><circle cx="9" cy="18" r="2" fill="var(--panel)"/></svg>Settings</button>
+</nav>
+
+<dialog id="groupOptions" aria-labelledby="optionsTitle"><h2 id="optionsTitle">Group options</h2><div class="sheet-options"><button id="renameGroup" type="button">Rename group</button><button id="deleteGroup" class="danger" type="button">Delete group</button><button type="button" data-close>Done</button></div></dialog>
+
+<dialog id="createDialog" aria-labelledby="createTitle"><form id="createForm">
+<h2 id="createTitle">New group</h2>
+<label for="createName">Group name</label>
+<input id="createName" autocomplete="off" required dir="auto">
+<p id="createError" class="form-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Create</button></div>
+</form></dialog>
+
+<dialog id="renameDialog" aria-labelledby="renameTitle"><form id="renameForm">
+<h2 id="renameTitle">Rename group</h2>
+<label for="renameName">Group name</label>
+<input id="renameName" autocomplete="off" required dir="auto">
+<p id="renameError" class="form-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+</form></dialog>
+
+<dialog id="deleteDialog" aria-labelledby="deleteTitle"><form id="deleteForm">
+<h2 id="deleteTitle">Delete group?</h2>
+<p id="deleteDescription"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="danger" type="submit">Delete group</button></div>
+</form></dialog>
+
+<dialog id="restoreDialog" aria-labelledby="restoreTitle"><form id="restoreForm">
+<h2 id="restoreTitle">Restore backup?</h2>
+<p id="restoreDescription"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Restore</button></div>
+</form></dialog>
+
+<dialog id="editDialog" aria-labelledby="editTitle"><form id="editForm">
+<h2 id="editTitle" dir="auto">Edit</h2>
+<div class="field"><label for="editFirst">First name used in texts</label><input id="editFirst" autocomplete="off" dir="auto"></div>
+<div class="field"><label for="editNumber">Number to text</label><select id="editNumber"></select></div>
+<div class="dialog-actions"><button id="removeMember" class="danger push" type="button">Remove from group</button><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+</form></dialog>
+
+<dialog id="modeDialog" aria-labelledby="modeTitle">
+<h2 id="modeTitle">Import contacts</h2>
+<p id="modeText" class="subtle"></p>
+<div class="sheet-options">
+<button id="modeFull" class="option" type="button"><strong>Full update</strong><span>Mirror the phone: add new, update changes, and delete contacts that are not in this file (also from groups).</span></button>
+<button id="modeAdd" class="option" type="button"><strong>Just add</strong><span>Add new and update existing. Never deletes anything.</span></button>
+<button type="button" data-close>Cancel</button>
+</div></dialog>
+
+<dialog id="summaryDialog" aria-labelledby="summaryTitle"><form id="summaryForm">
+<h2 id="summaryTitle">Ready to import</h2>
+<div class="summary-text"><p id="summaryMain" class="summary-main"></p><p id="summaryMore" class="subtle"></p><p id="summaryDeleted" class="subtle" dir="auto"></p></div>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Apply</button></div>
+</form></dialog>
+
+<dialog id="bigSendDialog" aria-labelledby="bigSendTitle">
+<h2 id="bigSendTitle">Send to many people?</h2>
+<p id="bigSendText"></p>
+<div class="dialog-actions"><button type="button" data-close>Cancel</button><button id="bigSendGo" class="primary" type="button">Send</button></div>
+</dialog>
+
+<script>
+"use strict";
+// Name of the iPhone shortcut that sends the texts. Must match the shortcut's name exactly.
+const SHORTCUT_NAME='Group Text Pro';
+// iCloud link to install the shortcut. The link stays hidden while this is empty.
+const SHORTCUT_INSTALL_URL='';
+
+const DB_NAME="groupTextPro";
+const THEME_KEY="groupTextPro.theme";
+const BIG_SEND=20;
+const CHUNK=100;
+const $=id=>document.getElementById(id);
+const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const UA=navigator.userAgent;
+const IS_ANDROID=/Android/i.test(UA);
+// iPads can report themselves as a Mac, but a Mac has no touch screen.
+const IS_IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/i.test(UA)&&navigator.maxTouchPoints>1);
+const collator=new Intl.Collator(undefined,{sensitivity:"base",numeric:true});
+const fmt=n=>Number(n).toLocaleString();
+const plural=(n,one,many)=>fmt(n)+" "+(n===1?one:many);
+
+// Phones set to Arabic or Persian can store numbers in their own digits.
+const westernDigits=value=>String(value).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6f0);
+const normalPhone=value=>{
+ // Dropping everything else first keeps the + in "(+20) 100" or after a hidden direction mark.
+ const s=westernDigits(value).trim().split(/[,;#]|\s*(?:ext|x)/i)[0].replace(/[^\d+]/g,"");
+ return (s.startsWith("+")?"+":"")+s.replace(/\D/g,"");
+};
+// Digits only, last 10: "+1 (555) 123-4567" and "5551234567" are the same person.
+const phoneKey=value=>normalPhone(value).replace(/\D/g,"").slice(-10);
+const firstWord=name=>String(name).trim().split(/\s+/)[0]||"";
+const isMobile=label=>/\b(?:mobile|cell|iphone)\b|جوال|موبايل|محمول/i.test(label);
+const defaultSend=phones=>(phones.find(p=>isMobile(p.label))||phones[0]).key;
+// Search ignores accents, case and Arabic letter variants.
+const fold=s=>String(s).normalize("NFKD").replace(/\p{M}/gu,"").replace(/ـ/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase();
+
+let contacts=[]; // {id,name,first,firstEdited,phones:[{label,number,key}],send,sendEdited}
+let app={groups:[],current:null,message:"Hi {name},",lastImport:null,pending:null};
+let byId=new Map(),bySend=new Map(),byAny=new Map(),derived=new Map();
+let db=null;
+let lastText={key:null,at:0};
+
+let tellTimer;
+function tell(message,ms=6000){
+ $("status").textContent=message;
+ clearTimeout(tellTimer);
+ if(message)tellTimer=setTimeout(()=>{$("status").textContent="";},ms);
+}
+function el(tag,className,text){
+ const e=document.createElement(tag);
+ if(className)e.className=className;
+ if(text!=null)e.textContent=text;
+ return e;
+}
+function button(text,action,className=""){
+ const b=el("button",className,text);b.type="button";b.addEventListener("click",action);
+ return b;
+}
+function icon(d){
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
+ for(const [k,v] of Object.entries({viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"2.2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))svg.setAttribute(k,v);
+ path.setAttribute("d",d);svg.append(path);
+ return svg;
+}
+function initials(name){return String(name).trim().split(/\s+/).slice(0,2).map(n=>[...n][0]||"").join("").toUpperCase();}
+
+// ---------- Storage (IndexedDB "groupTextPro", store "kv": "app" and "contacts") ----------
+function openDb(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error("No IndexedDB"));return;}
+  const r=indexedDB.open(DB_NAME,1);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("kv"))r.result.createObjectStore("kv");};
+  r.onsuccess=()=>resolve(r.result);
+  r.onerror=()=>reject(r.error);
+  r.onblocked=()=>reject(new Error("Blocked"));
+ });
+}
+function dbGet(key){
+ return new Promise((resolve,reject)=>{
+  const r=db.transaction("kv").objectStore("kv").get(key);
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+ });
+}
+function dbPut(entries){
+ return new Promise((resolve,reject)=>{
+  const t=db.transaction("kv","readwrite"),store=t.objectStore("kv");
+  for(const [k,v] of entries)store.put(v,k);
+  t.oncomplete=()=>resolve();t.onerror=t.onabort=()=>reject(t.error);
+ });
+}
+function storageOk(ok){
+ $("storageError").textContent=ok?"":"Changes could not be saved on this device. Keep this page open and make a Backup in Settings.";
+}
+let persistAsked=false;
+function write(entries){
+ if(entries.length===1)revision++;
+ if(!persistAsked){
+  persistAsked=true;
+  try{const r=navigator.storage?.persist?.();if(r&&r.catch)r.catch(()=>{});}catch(e){}
+ }
+ if(!db){storageOk(false);return Promise.resolve();}
+ return dbPut(entries).then(()=>storageOk(true),()=>storageOk(false));
+}
+function appRecord(){return {groups:app.groups,current:app.current,message:app.message,lastImport:app.lastImport,pending:app.pending};}
+let appTimer=null,revision=0;
+function saveApp(now){
+ if(!now)revision++;
+ clearTimeout(appTimer);appTimer=null;
+ if(!now){appTimer=setTimeout(()=>saveApp(true),250);return Promise.resolve();}
+ return write([["app",appRecord()]]);
+}
+function saveAll(){
+ revision++;
+ clearTimeout(appTimer);appTimer=null;
+ return write([["app",appRecord()],["contacts",contacts]]);
+}
+
+// Reads saved or restored data; anything broken is dropped, never trusted.
+function readContacts(list){
+ const out=[],ids=new Set();
+ for(const c of Array.isArray(list)?list:[]){
+  if(!c||typeof c!=="object")continue;
+  const phones=[],keys=new Set();
+  for(const p of Array.isArray(c.phones)?c.phones:[]){
+   if(!p||typeof p.number!=="string")continue;
+   const key=phoneKey(p.number);
+   if(key.length<3||keys.has(key))continue;
+   keys.add(key);phones.push({label:typeof p.label==="string"?p.label:"",number:p.number.trim(),key});
+  }
+  if(!phones.length)continue;
+  const name=(typeof c.name==="string"&&c.name.trim())||phones[0].number;
+  const id=typeof c.id==="string"&&c.id&&!ids.has(c.id)?c.id:uid();ids.add(id);
+  const firstEdited=c.firstEdited===true&&typeof c.first==="string";
+  const sendEdited=c.sendEdited===true&&keys.has(c.send);
+  out.push({id,name,first:firstEdited?c.first.trim():firstWord(name),firstEdited,phones,send:keys.has(c.send)?c.send:defaultSend(phones),sendEdited});
+ }
+ return out;
+}
+function readApp(a){
+ const out={groups:[],current:null,message:"Hi {name},",lastImport:null,pending:null};
+ if(!a||typeof a!=="object")return out;
+ if(typeof a.message==="string")out.message=a.message;
+ const names=new Set(),ids=new Set();
+ for(const g of Array.isArray(a.groups)?a.groups:[]){
+  if(!g||typeof g.name!=="string")continue;
+  const name=g.name.trim();
+  if(!name||names.has(name.toLowerCase()))continue;
+  names.add(name.toLowerCase());
+  const id=typeof g.id==="string"&&g.id&&!ids.has(g.id)?g.id:uid();ids.add(id);
+  const members=[],keys=new Set();
+  for(const m of Array.isArray(g.members)?g.members:[]){
+   if(!m||typeof m.key!=="string")continue;
+   const key=phoneKey(m.key);
+   if(key.length<3||keys.has(key))continue;
+   keys.add(key);members.push({key,checked:m.checked!==false,sent:m.sent===true});
+  }
+  out.groups.push({id,name,members});
+ }
+ out.current=out.groups.some(g=>g.id===a.current)?a.current:out.groups[0]?.id||null;
+ if(a.lastImport&&Number.isFinite(a.lastImport.at))out.lastImport={at:a.lastImport.at,count:Number(a.lastImport.count)||0};
+ if(a.pending&&typeof a.pending.groupId==="string"&&Array.isArray(a.pending.keys)){
+  const keys=a.pending.keys.filter(k=>typeof k==="string");
+  if(keys.length)out.pending={groupId:a.pending.groupId,keys,at:Number(a.pending.at)||0,run:typeof a.pending.run==="string"?a.pending.run:""};
+ }
+ return out;
+}
+
+// ---------- Contacts index ----------
+function reindex(){
+ contacts.sort((a,b)=>collator.compare(a.name,b.name)||collator.compare(a.send,b.send));
+ byId=new Map();bySend=new Map();byAny=new Map();derived=new Map();
+ for(const c of contacts){
+  byId.set(c.id,c);
+  if(!bySend.has(c.send))bySend.set(c.send,c);
+  for(const p of c.phones)if(!byAny.has(p.key))byAny.set(p.key,c);
+  derived.set(c.id,{search:fold(c.name+" "+c.first),digits:c.phones.map(p=>normalPhone(p.number).replace(/\D/g,"")).join(" ")});
+ }
+}
+const contactFor=key=>bySend.get(key)||byAny.get(key)||null;
+const sendPhone=c=>c.phones.find(p=>p.key===c.send)||c.phones[0];
+// Groups store phone keys. After contacts change, point every key at the same person's send number.
+function remapKeys(change){
+ const idOf=key=>contactFor(key)?.id;
+ const groupIds=app.groups.map(g=>g.members.map(m=>idOf(m.key)));
+ const pendingIds=app.pending?app.pending.keys.map(idOf):null;
+ change();
+ reindex();
+ app.groups.forEach((g,i)=>{
+  const seen=new Set(),out=[];
+  g.members.forEach((m,j)=>{
+   const c=byId.get(groupIds[i][j]);
+   if(!c||seen.has(c.id))return;
+   seen.add(c.id);out.push({key:c.send,checked:m.checked,sent:m.sent});
+  });
+  g.members=out;
+ });
+ if(app.pending){
+  app.pending.keys=pendingIds.map(id=>byId.get(id)?.send).filter(Boolean);
+  if(!app.pending.keys.length)app.pending=null;
+ }
+}
+
+// ---------- vCard ----------
+// Reads every contact in a .vcf (vCard 2.1, 3.0, 4.0) as {name, phones:[{label,number}]}.
+function readVcards(text){
+ const cards=[];let card=null,line="",encoded=false,skip=false;
+ const finish=()=>{if(card&&line&&!skip)readVcardLine(card,line);line="";encoded=false;skip=false;};
+ for(const next of text.split(/\r\n|\r|\n/)){
+  const marker=next.trim().toUpperCase();
+  if(marker==="BEGIN:VCARD"){finish();card={fn:"",n:"",org:"",tels:[],labels:{},version:""};cards.push(card);continue;}
+  if(marker==="END:VCARD"){finish();card=null;continue;}
+  if(!card)continue;
+  // Quoted-printable text continues after a final "="; some phones leave that "=" out.
+  if(encoded&&line.endsWith("=")){line=line.slice(0,-1)+next;continue;}
+  if(encoded&&next.startsWith("=")){line+=next;continue;}
+  // Folded line: version 2.1 keeps the space, later versions drop it.
+  if(/^[ \t]/.test(next)&&(line||skip)){if(!skip)line+=card.version==="2.1"?next:next.slice(1);continue;}
+  finish();
+  // Photos and other big fields are skipped, never kept.
+  if(/^(?:[\w-]+\.)?(?:PHOTO|LOGO|SOUND|KEY)[;:]/i.test(next)){skip=true;continue;}
+  line=next;encoded=/^[^:]*;(?:ENCODING=)?"?QUOTED-PRINTABLE"?[;:]/i.test(next);
+ }
+ finish();
+ return cards.map(c=>({
+  name:c.fn||c.n||c.org,
+  phones:c.tels.map(t=>({label:(t.group&&c.labels[t.group])||telLabel(t.types),number:t.number}))
+ }));
+}
+function readVcardLine(card,line){
+ const match=/^(?:([\w-]+)\.)?([\w-]+)((?:;(?:"[^"]*"|[^":])*)?):(.*)$/.exec(line.trim());
+ if(!match)return;
+ const group=(match[1]||"").toLowerCase(),key=match[2].toUpperCase(),params=match[3],raw=match[4];
+ const charset=/;CHARSET="?([^;":]+)/i.exec(params)?.[1];
+ const qp=/;(?:ENCODING=)?"?QUOTED-PRINTABLE"?(?=;|$)/i.test(params);
+ const clean=value=>(qp?decodeQuoted(value,charset):value)
+  .replace(/\\([nN,;:\\])/g,(all,c)=>c==="n"||c==="N"?" ":c).replace(/\s+/g," ").trim();
+ if(key==="VERSION")card.version=raw.trim();
+ else if(key==="FN")card.fn=card.fn||clean(raw);
+ else if(key==="N"){
+  if(card.n)return;
+  // Stored as family;given;middle;prefix;suffix, where "\;" is a plain semicolon.
+  const [family,given,middle]=(raw.match(/(?:\\.|[^;\\])*(?:;|$)/g)||[]).map(part=>clean(part.replace(/;$/,"")));
+  card.n=[given,middle,family].filter(Boolean).join(" ");
+ }
+ else if(key==="ORG")card.org=card.org||clean((raw.match(/^(?:\\.|[^;\\])*/)||[""])[0]);
+ else if(key==="TEL"){
+  const number=clean(raw).replace(/^tel:/i,"").trim();
+  if(number)card.tels.push({group,number,types:telTypes(params)});
+ }
+ else if(key==="X-ABLABEL"&&group)card.labels[group]=clean(raw).replace(/^_\$!<(.*)>!\$_$/,"$1");
+}
+function telTypes(params){
+ const out=[];
+ for(const part of params.split(";").slice(1)){
+  const eq=part.indexOf("=");
+  const name=eq<0?"TYPE":part.slice(0,eq).trim().toUpperCase(),value=eq<0?part:part.slice(eq+1);
+  if(name!=="TYPE")continue;
+  for(const t of value.replace(/"/g,"").split(","))if(t.trim())out.push(t.trim().toLowerCase());
+ }
+ return out;
+}
+const TYPE_NAMES={cell:"mobile",mobile:"mobile",iphone:"iPhone",home:"home",work:"work",main:"main",fax:"fax",pager:"pager",other:"other",car:"car"};
+function telLabel(types){
+ if(types.includes("iphone"))return "iPhone";
+ if(types.includes("cell")||types.includes("mobile"))return "mobile";
+ const words=types.filter(t=>!["voice","pref","text","internet"].includes(t)&&!t.startsWith("x-")).map(t=>TYPE_NAMES[t]||t);
+ return [...new Set(words)].join(" ");
+}
+function decodeQuoted(value,charset="utf-8"){
+ const bytes=[],encoder=new TextEncoder();
+ for(const part of value.match(/=[0-9a-f]{2}|[^=]+|=/gi)||[]){
+  if(/^=[0-9a-f]{2}$/i.test(part))bytes.push(parseInt(part.slice(1),16));
+  else for(const b of encoder.encode(part))bytes.push(b);
+ }
+ const data=new Uint8Array(bytes);
+ try{return new TextDecoder(charset.trim()).decode(data);}catch(e){return new TextDecoder().decode(data);}
+}
+async function readTextFile(file){
+ const data=new Uint8Array(await file.arrayBuffer());
+ if(data[0]===0xff&&data[1]===0xfe)return new TextDecoder("utf-16le").decode(data);
+ if(data[0]===0xfe&&data[1]===0xff)return new TextDecoder("utf-16be").decode(data);
+ try{return new TextDecoder("utf-8",{fatal:true}).decode(data);}catch(e){return new TextDecoder("windows-1252").decode(data);}
+}
+// Clipboard text from the Shortcut: vCard text, or JSON [{"name":"","phones":[""]}].
+function parseContactText(text){
+ text=String(text||"").replace(/^﻿/,"").trim();
+ if(/BEGIN:VCARD/i.test(text))return readVcards(text);
+ let data;
+ try{data=JSON.parse(text);}catch(e){return null;}
+ if(data&&!Array.isArray(data)&&Array.isArray(data.contacts))data=data.contacts;
+ if(!Array.isArray(data))return null;
+ return data.filter(x=>x&&typeof x==="object").map(x=>{
+  const raw=Array.isArray(x.phones)?x.phones:x.phones!=null?[x.phones]:x.phone!=null?[x.phone]:[];
+  return {name:typeof x.name==="string"?x.name:"",phones:raw.map(n=>n&&typeof n==="object"?{label:String(n.label||""),number:String(n.number||"")}:{label:"",number:String(n??"")})};
+ });
+}
+
+// ---------- Import ----------
+function prepareIncoming(list){
+ const incoming=[];let skipped=0;
+ for(const item of list){
+  const phones=[],keys=new Set();
+  for(const p of item.phones||[]){
+   const number=String(p.number||"").trim(),key=phoneKey(number);
+   if(key.length<3||keys.has(key))continue;
+   keys.add(key);phones.push({label:String(p.label||"").trim(),number,key});
+  }
+  if(!phones.length){skipped++;continue;}
+  incoming.push({name:String(item.name||"").replace(/\s+/g," ").trim()||phones[0].number,phones});
+ }
+ return {incoming,skipped};
+}
+function mergedContact(old,inc,mode){
+ let phones;
+ if(mode==="full")phones=inc.phones.map(p=>({...p}));
+ else{
+  phones=old.phones.map(p=>({...p}));
+  for(const p of inc.phones){
+   const i=phones.findIndex(x=>x.key===p.key);
+   if(i>=0)phones[i]={...p};else phones.push({...p});
+  }
+ }
+ const keepSend=old.sendEdited&&phones.some(p=>p.key===old.send);
+ return {id:old.id,name:inc.name,first:old.firstEdited?old.first:firstWord(inc.name),firstEdited:old.firstEdited,phones,send:keepSend?old.send:defaultSend(phones),sendEdited:keepSend};
+}
+const sameContact=(a,b)=>a.name===b.name&&a.first===b.first&&a.send===b.send&&JSON.stringify(a.phones)===JSON.stringify(b.phones);
+function planImport(incoming,mode){
+ const used=new Set(),added=new Map(),plan={mode,adds:[],updates:[],unchanged:0,deletes:[]};
+ for(const inc of incoming){
+  // The same new person twice in one file becomes one contact.
+  const twin=inc.phones.map(p=>added.get(p.key)).find(Boolean);
+  if(twin){
+   for(const p of inc.phones)if(!twin.phones.some(x=>x.key===p.key)){twin.phones.push(p);added.set(p.key,twin);}
+   twin.send=defaultSend(twin.phones);
+   continue;
+  }
+  let match=null;
+  for(const key of [defaultSend(inc.phones),...inc.phones.map(p=>p.key)]){
+   const c=contactFor(key);
+   if(c&&!used.has(c.id)){match=c;break;}
+  }
+  if(match){
+   used.add(match.id);
+   const next=mergedContact(match,inc,mode);
+   if(sameContact(match,next))plan.unchanged++;else plan.updates.push(next);
+  }else{
+   const c={id:uid(),name:inc.name,first:firstWord(inc.name),firstEdited:false,phones:inc.phones.map(p=>({...p})),send:defaultSend(inc.phones),sendEdited:false};
+   plan.adds.push(c);
+   for(const p of c.phones)added.set(p.key,c);
+  }
+ }
+ // Mirror the phone: every saved contact that no card in the file matched goes.
+ if(mode==="full")plan.deletes=contacts.filter(c=>!used.has(c.id));
+ return plan;
+}
+let importData=null,importPlan=null;
+function startImport(list){
+ const {incoming,skipped}=prepareIncoming(list);
+ if(!incoming.length){
+  tell(skipped?"Nothing imported: none of the "+plural(skipped,"contact","contacts")+" has a phone number.":"No contacts found. Choose a .vcf file.",10000);
+  return;
+ }
+ importData={incoming,skipped};
+ $("modeText").textContent=plural(incoming.length,"contact","contacts")+" with a phone number found."+(skipped?" "+plural(skipped,"contact","contacts")+" skipped (no phone number).":"");
+ $("modeDialog").showModal();
+}
+function chooseMode(mode){
+ if(!importData)return;
+ importPlan=planImport(importData.incoming,mode);
+ const p=importPlan,deleted=new Set(p.deletes.map(c=>c.id));
+ $("modeDialog").close();
+ $("summaryTitle").textContent=mode==="full"?"Full update":"Just add";
+ $("summaryMain").textContent=fmt(p.adds.length)+" new, "+fmt(p.updates.length)+" updated, "+fmt(p.deletes.length)+" will be deleted";
+ const more=[];
+ if(p.unchanged)more.push(fmt(p.unchanged)+" unchanged.");
+ if(importData.skipped)more.push(plural(importData.skipped,"contact","contacts")+" skipped (no phone number).");
+ const inGroups=new Set();
+ for(const g of app.groups)for(const m of g.members){const c=contactFor(m.key);if(c&&deleted.has(c.id))inGroups.add(c.id);}
+ if(inGroups.size)more.push(plural(inGroups.size,"deleted contact is","deleted contacts are")+" in groups and will be removed from them.");
+ $("summaryMore").textContent=more.join(" ");
+ const names=p.deletes.slice(0,10).map(c=>c.name);
+ $("summaryDeleted").textContent=names.length?"Deleted: "+names.join(", ")+(p.deletes.length>10?" and "+fmt(p.deletes.length-10)+" more.":"."):"";
+ $("summaryDialog").showModal();
+}
+function applyImport(){
+ const p=importPlan;if(!p)return;
+ const updates=new Map(p.updates.map(c=>[c.id,c])),del=new Set(p.deletes.map(c=>c.id));
+ remapKeys(()=>{contacts=contacts.filter(c=>!del.has(c.id)).map(c=>updates.get(c.id)||c).concat(p.adds);});
+ app.lastImport={at:Date.now(),count:contacts.length};
+ importPlan=importData=null;
+ saveAll();$("summaryDialog").close();render();
+ tell("Imported: "+fmt(p.adds.length)+" new, "+fmt(p.updates.length)+" updated, "+fmt(p.deletes.length)+" deleted.",8000);
+}
+$("modeFull").addEventListener("click",()=>chooseMode("full"));
+$("modeAdd").addEventListener("click",()=>chooseMode("add"));
+$("summaryForm").addEventListener("submit",event=>{event.preventDefault();applyImport();});
+$("importVcf").addEventListener("click",()=>$("vcfFile").click());
+$("vcfFile").addEventListener("change",async()=>{
+ const input=$("vcfFile"),file=input.files[0];
+ if(!file)return;
+ tell("Reading contacts…");
+ let list=[];
+ try{list=readVcards(await readTextFile(file));}catch(e){}
+ input.value="";
+ if(!list.length){tell("No contacts found in that file. Choose a .vcf file.",10000);return;}
+ tell("");startImport(list);
+});
+async function pasteContacts(){
+ let text="";
+ try{text=await navigator.clipboard.readText();}
+ catch(e){tell("Could not read the clipboard. Tap Paste if your phone asks, then try again.",10000);return false;}
+ const list=parseContactText(text);
+ if(!list||!list.length){tell("The clipboard has no contacts. Run the Shortcut that copies them first.",10000);return false;}
+ startImport(list);
+ return true;
+}
+$("pasteContacts").addEventListener("click",pasteContacts);
+$("pasteCardButton").addEventListener("click",async()=>{if(await pasteContacts())$("pasteCard").hidden=true;});
+
+// ---------- Groups ----------
+function group(){return app.groups.find(g=>g.id===app.current)||null;}
+function groupPeople(g){
+ if(!g)return [];
+ const out=[];
+ for(const m of g.members){const c=contactFor(m.key);if(c)out.push({m,c});}
+ return out.sort((a,b)=>collator.compare(a.c.name,b.c.name));
+}
+let groupSwitchedAt=0;
+function openGroupMenu(){
+ const g=group();if(!g)return;
+ $("optionsTitle").textContent=g.name;$("groupOptions").showModal();
+}
+function renderGroups(){
+ const box=$("groups"),add=$("newGroup"),scrolled=box.scrollLeft;box.replaceChildren(add);
+ for(const g of app.groups){
+  const chip=button("",()=>{
+   if(g.id===app.current){
+    if(Date.now()-groupSwitchedAt>=400)openGroupMenu(); // a double tap only switches
+    return;
+   }
+   groupSwitchedAt=Date.now();
+   app.current=g.id;saveApp();tell("");render();
+  },"chip");
+  const selected=g.id===app.current;
+  chip.setAttribute("aria-pressed",String(selected));
+  const name=el("span",null,g.name);name.dir="auto";
+  chip.append(name,el("span","chip-count","("+groupPeople(g).length+")"));
+  if(selected){chip.setAttribute("aria-haspopup","dialog");chip.append(icon("M6 9l6 6 6-6"));}
+  box.insertBefore(chip,add);
+ }
+ box.scrollLeft=scrolled;
+ const chosen=box.querySelector('[aria-pressed="true"]');
+ if(chosen){
+  const a=box.getBoundingClientRect(),b=chosen.getBoundingClientRect();
+  if(b.left<a.left)box.scrollLeft-=a.left-b.left+8;else if(b.right>a.right)box.scrollLeft+=b.right-a.right+8;
+ }
+ $("noGroups").hidden=app.groups.length>0;
+ $("peoplePanel").hidden=!group();
+ $("groupMore").hidden=!group();
+ $("addPeople").hidden=!group();
+}
+function groupNameError(value,except){
+ if(!value)return "Enter a group name.";
+ if(app.groups.some(g=>g.id!==except&&g.name.toLowerCase()===value.toLowerCase()))return "That group name is already in use.";
+ return "";
+}
+let dialogGroup=null;
+$("newGroup").addEventListener("click",()=>{$("createName").value="";$("createError").textContent="";$("createDialog").showModal();});
+$("createForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const name=$("createName").value.trim(),error=groupNameError(name);
+ if(error){$("createError").textContent=error;return;}
+ const g={id:uid(),name,members:[]};app.groups.push(g);app.current=g.id;
+ saveApp(true);$("createDialog").close();render();tell("Group created. Tap Add to choose people.");
+});
+$("renameGroup").addEventListener("click",()=>{
+ const g=group();if(!g)return;dialogGroup=g.id;
+ $("groupOptions").close();
+ $("renameName").value=g.name;$("renameError").textContent="";$("renameDialog").showModal();
+});
+$("renameForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const g=app.groups.find(g=>g.id===dialogGroup);if(!g)return;
+ const name=$("renameName").value.trim(),error=groupNameError(name,g.id);
+ if(error){$("renameError").textContent=error;return;}
+ g.name=name;saveApp(true);$("renameDialog").close();render();tell("Group renamed.");
+});
+$("deleteGroup").addEventListener("click",()=>{
+ const g=group();if(!g)return;dialogGroup=g.id;
+ $("groupOptions").close();
+ $("deleteDescription").textContent="Delete “"+g.name+"”? The people stay in your contacts. This cannot be undone.";
+ $("deleteDialog").showModal();
+});
+$("deleteForm").addEventListener("submit",event=>{
+ event.preventDefault();app.groups=app.groups.filter(g=>g.id!==dialogGroup);
+ if(app.current===dialogGroup)app.current=app.groups[0]?.id||null;
+ if(app.pending?.groupId===dialogGroup)app.pending=null;
+ saveApp(true);$("deleteDialog").close();render();tell("Group deleted.");
+});
+
+// ---------- People in the group ----------
+function personalized(first){
+ let body=app.message.replace(/\{name\}/gi,()=>first);
+ if(!first)body=body.replace(/[ \t]+([,.;:!?])/g,"$1").replace(/[ \t]{2,}/g," ").replace(/^[ \t]+|[ \t]+$/gm,"");
+ return body;
+}
+function renderPreview(){
+ const people=groupPeople(group());
+ const x=people.find(x=>x.m.checked)||people[0];
+ $("previewHeading").textContent="Preview for "+(x?x.c.name:"John");
+ $("preview").textContent=personalized(x?x.c.first:"John")||"Your message will appear here.";
+}
+function updateCounts(people){
+ const checked=people.filter(x=>x.m.checked),sent=checked.filter(x=>x.m.sent).length;
+ $("selectedCount").textContent=checked.length+" of "+people.length+" selected";
+ $("sentCount").textContent=sent+" of "+checked.length+" sent";
+ $("sendProgress").max=checked.length||1;
+ $("sendProgress").value=sent;
+ $("selectAll").disabled=$("selectNone").disabled=!people.length;
+ $("startAgain").disabled=!people.some(x=>x.m.sent);
+}
+function renderPeople(){
+ const list=$("people");list.replaceChildren();
+ const g=group();
+ renderPending();
+ if(!g){renderHero();return;}
+ const people=groupPeople(g);
+ $("noPeople").hidden=people.length>0;
+ $("listTools").hidden=$("listHint").hidden=!people.length;
+ const frag=document.createDocumentFragment();
+ for(const {m,c} of people){
+  const li=el("li","person");
+  const checkLabel=el("label","check-label");
+  const check=el("input");check.type="checkbox";check.checked=m.checked;
+  check.setAttribute("aria-label","Select "+c.name);
+  check.addEventListener("change",()=>{m.checked=check.checked;saveApp();renderPeople();renderPreview();});
+  checkLabel.append(check);
+  const avatar=el("span","avatar",initials(c.name));avatar.setAttribute("aria-hidden","true");
+  const info=button("",()=>openEdit(c),"person-info");
+  info.setAttribute("aria-label","Edit "+c.name);
+  const name=el("p","person-name",c.name);name.dir="auto";
+  const p=sendPhone(c);
+  info.append(name,el("p","subtle",p.number+(p.label?" · "+p.label:"")+(c.phones.length>1?" · "+c.phones.length+" numbers":"")));
+  li.append(checkLabel,avatar,info);
+  if(m.sent){
+   const sent=button("",()=>{
+    if(lastText.key===m.key&&Date.now()-lastText.at<800)return; // a double tap on Text must not undo the mark
+    m.sent=false;saveApp();renderPeople();
+   },"send sent-mark");
+   sent.setAttribute("aria-label","Sent. Mark "+c.name+" as not sent");
+   sent.append(icon("M5 12l4 4L19 6"),el("span",null,"Sent"));li.append(sent);
+  }else if(m.checked)li.append(textLink(g,m,c,"Text","button send"));
+  frag.append(li);
+ }
+ list.append(frag);
+ updateCounts(people);renderHero();
+}
+function setChecked(value){
+ const g=group();if(!g)return;
+ g.members.forEach(m=>m.checked=value);saveApp();renderPeople();renderPreview();
+}
+$("selectAll").addEventListener("click",()=>setChecked(true));
+$("selectNone").addEventListener("click",()=>setChecked(false));
+function startAgain(){
+ const g=group();if(!g)return;
+ g.members.forEach(m=>m.sent=false);saveApp();renderPeople();tell("Sent marks cleared.");
+}
+$("startAgain").addEventListener("click",startAgain);
+$("addPeople").addEventListener("click",()=>switchScreen("contacts"));
+
+let editId=null;
+function openEdit(c){
+ editId=c.id;
+ $("editTitle").textContent=c.name;
+ $("editFirst").value=c.first;
+ const select=$("editNumber");select.replaceChildren();
+ for(const p of c.phones){
+  const o=el("option",null,p.number+(p.label?" ("+p.label+")":""));o.value=p.key;select.append(o);
+ }
+ select.value=c.send;
+ $("removeMember").hidden=!group();
+ $("editDialog").showModal();
+}
+$("editForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ const c=byId.get(editId);if(!c)return;
+ const first=$("editFirst").value.trim(),send=$("editNumber").value;
+ remapKeys(()=>{
+  c.first=first;c.firstEdited=first!==firstWord(c.name);
+  if(c.phones.some(p=>p.key===send)&&send!==c.send){c.send=send;c.sendEdited=send!==defaultSend(c.phones);}
+ });
+ saveAll();$("editDialog").close();render();tell("Saved.");
+});
+$("removeMember").addEventListener("click",()=>{
+ const g=group();if(!g)return;
+ g.members=g.members.filter(m=>contactFor(m.key)?.id!==editId);
+ saveApp(true);$("editDialog").close();render();tell("Removed from "+g.name+".");
+});
+
+// ---------- Sending ----------
+// One by one, as on the old page: an sms: link per person.
+function textLink(g,m,c,label,className){
+ const link=el("a",className,label);
+ link.setAttribute("aria-label","Text "+c.name);
+ link.href="sms:"+normalPhone(sendPhone(c).number)+(IS_ANDROID?"?body=":"&body=")+encodeURIComponent(personalized(c.first));
+ link.addEventListener("click",event=>{
+  if(Date.now()-lastText.at<800){event.preventDefault();return;}
+  if(!app.message.trim()){
+   event.preventDefault();switchScreen("message");tell("Write a message first.");$("message").focus();return;
+  }
+  m.sent=true;lastText={key:m.key,at:Date.now()};saveApp(true);
+  // Keep the clicked link on the page until Messages has opened.
+  setTimeout(()=>{if(group()?.id===g.id)renderPeople();},50);
+ });
+ return link;
+}
+function toSend(){return groupPeople(group()).filter(x=>x.m.checked&&!x.m.sent);}
+// The run id in the return links makes sure only this run is marked.
+function shortcutUrl(run){
+ const base=location.origin+location.pathname,tag=run?"&run="+encodeURIComponent(run):"";
+ return "shortcuts://x-callback-url/run-shortcut?name="+encodeURIComponent(SHORTCUT_NAME)+"&input=clipboard"+
+  "&x-success="+encodeURIComponent(base+"?done=1"+tag)+"&x-cancel="+encodeURIComponent(base+"?cancel=1"+tag);
+}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);return;}catch(e){}
+ const t=el("textarea");t.value=text;t.setAttribute("readonly","");t.style.cssText="position:fixed;top:0;left:0;opacity:0";
+ document.body.append(t);t.select();t.setSelectionRange(0,text.length);
+ const ok=document.execCommand("copy");t.remove();
+ if(!ok)throw new Error("Copy failed");
+}
+function sendWithShortcut(){
+ if(!IS_IOS)return;
+ if(app.pending){
+  switchScreen("people");$("pendingBox").scrollIntoView({block:"center"});
+  tell("First tap Mark as sent, or They were not sent, for the last Shortcut run.",10000);return;
+ }
+ if(!app.message.trim()){switchScreen("message");tell("Write a message first.");$("message").focus();return;}
+ const todo=toSend();if(!todo.length)return;
+ if(todo.length>BIG_SEND){
+  $("bigSendTitle").textContent="Send to "+fmt(todo.length)+" people?";
+  $("bigSendText").textContent="Test with 2-3 people first.";
+  $("bigSendGo").textContent="Send to "+fmt(todo.length);
+  $("bigSendDialog").showModal();
+  return;
+ }
+ runShortcut();
+}
+// Runs inside the tap, so the clipboard is allowed.
+async function runShortcut(){
+ const g=group(),todo=toSend();
+ if(!g||!todo.length)return;
+ const json=JSON.stringify({message:app.message,people:todo.map(x=>({name:x.c.first,phone:normalPhone(sendPhone(x.c).number)}))});
+ app.pending={groupId:g.id,keys:todo.map(x=>x.m.key),at:Date.now(),run:uid()};
+ saveApp(true);renderPeople();
+ try{await copyText(json);}
+ catch(e){
+  app.pending=null;saveApp(true);renderPeople();
+  tell("Could not copy to the clipboard. Nothing was sent. Try again.",10000);return;
+ }
+ location.href=shortcutUrl(app.pending.run);
+}
+$("bigSendGo").addEventListener("click",()=>{$("bigSendDialog").close();runShortcut();});
+function markPendingSent(){
+ const p=app.pending;if(!p)return 0;
+ const g=app.groups.find(g=>g.id===p.groupId),keys=new Set(p.keys);let n=0;
+ if(g)for(const m of g.members)if(keys.has(m.key)){m.sent=true;n++;}
+ app.pending=null;saveApp(true);
+ return n;
+}
+$("markSent").addEventListener("click",()=>{
+ const n=markPendingSent();render();tell("Marked "+plural(n,"person","people")+" as sent.");
+});
+$("dropPending").addEventListener("click",()=>{app.pending=null;saveApp(true);render();tell("Nothing marked as sent.");});
+function renderPending(){
+ const p=app.pending,g=p&&app.groups.find(g=>g.id===p.groupId);
+ $("pendingBox").hidden=!g;
+ if(g)$("pendingText").textContent=plural(p.keys.length,"person was","people were")+" passed to the Shortcut ("+g.name+"). If the texts went out, tap Mark as sent.";
+}
+function renderHero(){
+ const dock=$("dock"),g=group(),parts=[];
+ const people=groupPeople(g);
+ const target=people.find(x=>x.m.checked&&!x.m.sent)||people.find(x=>x.m.checked)||people[0];
+ $("messageSnippet").textContent=personalized(target?target.c.first:"John").trim()||"Tap to write your message";
+ if(!g)parts.push(button("Create a group",()=>$("newGroup").click(),"primary hero"));
+ else if(!people.length)parts.push(button("Add people",()=>switchScreen("contacts"),"primary hero"));
+ else{
+  const checked=people.filter(x=>x.m.checked),todo=checked.filter(x=>!x.m.sent);
+  if(todo.length){
+   const shortcut=button("",sendWithShortcut,IS_IOS?"primary hero":"second");
+   shortcut.append(el("span",null,"Send with Shortcut"+(IS_IOS?" ("+fmt(todo.length)+")":"")));
+   if(!IS_IOS){shortcut.disabled=true;shortcut.append(el("small",null,"iPhone only"));}
+   const next=todo[0];
+   const one=textLink(g,next.m,next.c,"Send one by one: Text "+(next.c.first||next.c.name),"button second"+(IS_IOS?"":" primary"));
+   if(IS_IOS)parts.push(shortcut,one);else parts.push(one,shortcut);
+  }else if(checked.length){
+   const done=el("div","hero-complete");
+   done.append(el("span",null,"All "+checked.length+" texts sent"),button("Start again",()=>{if(Date.now()-lastText.at>=800)startAgain();},"text-button"));
+   parts.push(done);
+  }else{const hint=button("Choose who to text",()=>{},"hero hero-hint");hint.disabled=true;parts.push(hint);}
+ }
+ dock.replaceChildren(...parts);
+}
+
+// ---------- Contacts list ----------
+let filtered=[],shown=0,memberIds=new Set();
+function renderContacts(){
+ const g=group();
+ $("contactCount").textContent=contacts.length?"("+fmt(contacts.length)+")":"";
+ $("lastImport").textContent=app.lastImport?"Last import: "+new Date(app.lastImport.at).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})+", "+plural(app.lastImport.count,"contact","contacts"):"No contacts yet. Import a .vcf file from your phone.";
+ $("contactsTarget").textContent=!contacts.length?"":g?"Tap a contact to add it to “"+g.name+"” or remove it.":"Create a group on the People screen, then tap contacts here to add them.";
+ $("search").hidden=!contacts.length;
+ const raw=$("search").value.trim(),words=fold(raw).split(/\s+/).filter(Boolean),digits=westernDigits(raw).replace(/\D/g,"");
+ const numberSearch=/^[\d\s+()\-.]+$/.test(westernDigits(raw));
+ filtered=!words.length?contacts:contacts.filter(c=>{
+  const d=derived.get(c.id);
+  if(numberSearch&&digits.length>=2&&d.digits.includes(digits))return true;
+  return words.every(w=>d.search.includes(w));
+ });
+ memberIds=new Set(groupPeople(g).map(x=>x.c.id));
+ $("contactsShown").textContent=!contacts.length?"":words.length?plural(filtered.length,"match","matches"):"";
+ $("contactList").replaceChildren();shown=0;
+ appendContacts();
+}
+function contactRow(c){
+ const li=el("li"),b=el("button","contact-row");
+ b.type="button";b.dataset.id=c.id;b.setAttribute("aria-pressed",String(memberIds.has(c.id)));
+ const avatar=el("span","avatar",initials(c.name));avatar.setAttribute("aria-hidden","true");
+ const info=el("span","person-info"),p=sendPhone(c);
+ const name=el("span","person-name",c.name);name.dir="auto";name.style.display="block";
+ const sub=el("span","subtle",p.number+(p.label?" · "+p.label:"")+(c.phones.length>1?" · "+c.phones.length+" numbers":""));sub.style.display="block";
+ info.append(name,sub);
+ const mark=el("span","mark");mark.setAttribute("aria-hidden","true");
+ b.append(avatar,info,mark);li.append(b);
+ return li;
+}
+function appendContacts(){
+ const end=Math.min(shown+CHUNK,filtered.length),frag=document.createDocumentFragment();
+ for(let i=shown;i<end;i++)frag.append(contactRow(filtered[i]));
+ $("contactList").append(frag);shown=end;
+ $("moreContacts").hidden=shown>=filtered.length;
+ requestAnimationFrame(checkMore);
+}
+// Adds the next rows when the end of the list comes near.
+function checkMore(){
+ if(shown>=filtered.length||!$("contactsScreen").classList.contains("active"))return;
+ if($("moreContacts").getBoundingClientRect().top<innerHeight+1200)appendContacts();
+}
+let scrollQueued=false;
+addEventListener("scroll",()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(()=>{scrollQueued=false;checkMore();});}},{passive:true});
+$("moreContacts").addEventListener("click",appendContacts);
+let searchTimer;
+$("search").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(renderContacts,60);});
+$("contactList").addEventListener("click",event=>{
+ const row=event.target.closest(".contact-row");if(!row)return;
+ const c=byId.get(row.dataset.id);if(!c)return;
+ const g=group();
+ if(!g){tell("Create a group on the People screen first.");return;}
+ const i=g.members.findIndex(m=>contactFor(m.key)?.id===c.id);
+ if(i>=0){g.members.splice(i,1);memberIds.delete(c.id);}
+ else{g.members.push({key:c.send,checked:true,sent:false});memberIds.add(c.id);}
+ row.setAttribute("aria-pressed",String(i<0));
+ saveApp();renderGroups();renderPeople();renderPreview();
+ tell((i<0?"Added to ":"Removed from ")+g.name+": "+c.name,2500);
+});
+
+// ---------- Message ----------
+$("message").addEventListener("input",()=>{app.message=$("message").value;saveApp();renderPreview();renderPeople();});
+$("insertName").addEventListener("click",()=>{
+ const field=$("message"),start=field.selectionStart,end=field.selectionEnd;
+ field.setRangeText("{name}",start,end,"end");app.message=field.value;
+ saveApp();renderPreview();renderPeople();field.focus();
+});
+
+// ---------- Backup / Restore ----------
+function countText(cs,groups){return plural(cs.length,"contact","contacts")+" and "+plural(groups.length,"group","groups");}
+$("backup").addEventListener("click",()=>{
+ const d=new Date(),two=n=>String(n).padStart(2,"0");
+ const data={app:"group-text-pro",version:1,saved:d.toISOString(),contacts,...appRecord()};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
+ const a=el("a");
+ a.href=url;a.download="group-text-pro-backup-"+d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate())+".json";
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ tell("Backup file made: "+countText(contacts,app.groups)+".");
+});
+let pendingRestore=null;
+$("restore").addEventListener("click",()=>$("restoreFile").click());
+$("restoreFile").addEventListener("change",async()=>{
+ const input=$("restoreFile"),file=input.files[0];
+ if(!file)return;
+ let data=null;
+ try{data=JSON.parse(await file.text());}catch(e){}
+ input.value="";
+ if(!data||data.app!=="group-text-pro"||!Array.isArray(data.contacts)||!Array.isArray(data.groups)){
+  tell("That file is not a Group Text Pro backup. Nothing was changed.",10000);return;
+ }
+ pendingRestore={contacts:readContacts(data.contacts),app:readApp(data)};
+ $("restoreDescription").textContent="The file has "+countText(pendingRestore.contacts,pendingRestore.app.groups)+". It will replace everything on this page now ("+countText(contacts,app.groups)+").";
+ $("restoreDialog").showModal();
+});
+$("restoreForm").addEventListener("submit",event=>{
+ event.preventDefault();
+ if(!pendingRestore)return;
+ contacts=pendingRestore.contacts;app=pendingRestore.app;pendingRestore=null;
+ reindex();
+ $("message").value=app.message;
+ saveAll();$("restoreDialog").close();render();tell("Restored "+countText(contacts,app.groups)+".");
+});
+
+// ---------- Theme, screens, dialogs ----------
+function renderTheme(){$("theme").setAttribute("aria-checked",String(document.documentElement.dataset.theme==="dark"));}
+$("theme").addEventListener("click",()=>{
+ const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+ applyTheme(next);renderTheme();
+ try{localStorage.setItem(THEME_KEY,next);}catch(e){tell("Your choice could not be saved on this device.");}
+});
+function switchScreen(name){
+ document.body.dataset.tab=name;
+ for(const tab of document.querySelectorAll("[data-screen]")){if(tab.dataset.screen===name)tab.setAttribute("aria-current","page");else tab.removeAttribute("aria-current");}
+ for(const screen of document.querySelectorAll(".screen"))screen.classList.toggle("active",screen.id===name+"Screen");
+ if(name==="contacts")renderContacts();
+ window.scrollTo(0,0);
+}
+for(const tab of document.querySelectorAll("[data-screen]"))tab.addEventListener("click",()=>switchScreen(tab.dataset.screen));
+$("messageSummary").addEventListener("click",()=>switchScreen("message"));
+$("messageDone").addEventListener("click",()=>switchScreen("people"));
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+// Tapping outside a sheet closes it, as in a phone app.
+for(const d of document.querySelectorAll("dialog"))d.addEventListener("click",event=>{
+ const box=d.getBoundingClientRect();
+ if(event.target===d&&(event.clientY<box.top||event.clientY>box.bottom||event.clientX<box.left||event.clientX>box.right))d.close();
+});
+$("groupMore").addEventListener("click",openGroupMenu);
+// Hide the bottom bars while typing, so the keyboard has room.
+const isTextField=element=>element?.matches('textarea,select,input:not([type="checkbox"]):not([type="file"])');
+function updateTyping(){document.body.classList.toggle("typing",!!isTextField(document.activeElement));}
+document.addEventListener("focusin",updateTyping);
+document.addEventListener("focusout",()=>setTimeout(updateTyping,150));
+
+function render(){
+ renderGroups();renderPeople();renderPreview();
+ if($("contactsScreen").classList.contains("active"))renderContacts();
+}
+// Save before the page is hidden; read again when it comes back (the Shortcut may have opened another tab).
+document.addEventListener("visibilitychange",async()=>{
+ if(document.hidden){if(appTimer)saveApp(true);return;}
+ if(!db||appTimer||document.querySelector("dialog[open]"))return;
+ const before=revision;
+ try{
+  const [a,c]=await Promise.all([dbGet("app"),dbGet("contacts")]);
+  // Something changed here while reading: keep this page's data.
+  if(revision!==before||appTimer||!a)return;
+  app=readApp(a);contacts=readContacts(c);reindex();
+  if(document.activeElement!==$("message"))$("message").value=app.message;
+  render();
+ }catch(e){}
+});
+addEventListener("pagehide",()=>{if(appTimer)saveApp(true);});
+
+async function start(){
+ renderTheme();
+ $("shortcutName").textContent=SHORTCUT_NAME;
+ $("installShortcut").hidden=!SHORTCUT_INSTALL_URL;
+ if(SHORTCUT_INSTALL_URL)$("installShortcut").href=SHORTCUT_INSTALL_URL;
+ try{
+  db=await openDb();
+  const [a,c]=await Promise.all([dbGet("app"),dbGet("contacts")]);
+  if(a)app=readApp(a);
+  contacts=readContacts(c);
+ }catch(e){db=null;storageOk(false);}
+ reindex();
+ $("message").value=app.message;
+ switchScreen("people");
+ // Back from the Shortcut (x-success / x-cancel), or sent here to import contacts.
+ const params=new URLSearchParams(location.search);
+ // A link from an older run (other run id) must not touch the current one.
+ const thisRun=!!app.pending&&(!params.get("run")||params.get("run")===app.pending.run);
+ if(params.has("done")){
+  const n=thisRun?markPendingSent():0;
+  tell(thisRun?"Done, "+plural(n,"message","messages")+" sent":"Done.",10000);
+ }else if(params.has("cancel")){
+  if(thisRun){app.pending=null;saveApp(true);}
+  tell("Cancelled, nothing marked as sent",10000);
+ }
+ if(params.get("import")==="clipboard"){$("pasteCard").hidden=false;switchScreen("contacts");}
+ if(params.has("done")||params.has("cancel")||params.has("import"))history.replaceState(null,"",location.pathname);
+ render();
+ for(const e of document.querySelectorAll("[inert]"))e.inert=false;
+}
+start();
+// Works offline after the first visit.
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
